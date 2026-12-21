@@ -6,187 +6,81 @@
 <meta name="theme-color" content="#0b1220">
 <title>PhoneCode Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--surface:#121d30;--surface2:#0d1728;--line:#263751;--muted:#9aabc4;--text:#f3f7ff;--mint:#62e6b4;--mint-dark:#06251b;--gold:#f3c56c}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203653 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.app{width:min(100%,680px);margin:auto;padding:env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom))}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}
-.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8bf2ce,#39c995);display:grid;place-items:center;color:#06251b;font-size:23px;font-weight:950;box-shadow:0 8px 24px #38c99530}
-.brand-name{font-size:18px;font-weight:850;letter-spacing:-.3px}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:750}
-.pill{border:1px solid #2e5d50;background:#102b28;color:#8bf0c9;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.5px}
-.hero{padding:8px 2px 18px}.eyebrow{color:var(--mint);font-size:11px;font-weight:850;letter-spacing:1.6px}.hero h1{font-size:clamp(27px,7vw,36px);line-height:1.12;letter-spacing:-1.1px;margin:8px 0 9px}.hero p{color:var(--muted);margin:0;max-width:550px}
-.card{background:linear-gradient(160deg,#152238,#111b2d);border:1px solid var(--line);border-radius:22px;padding:18px;margin:13px 0;box-shadow:0 12px 32px #00000018}
-.card-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step{width:34px;height:34px;border-radius:11px;background:#203b4b;color:#8af0c9;display:grid;place-items:center;font-weight:900}.card h2{font-size:18px;letter-spacing:-.25px;margin:0}.sub{font-size:13px;color:var(--muted);margin:5px 0 15px}
-label{display:block;font-size:13px;font-weight:750;margin:15px 0 7px;color:#e4ebf7}
-input,textarea{display:block;width:100%;background:var(--surface2);border:1px solid #344762;border-radius:13px;padding:14px;color:var(--text);font:inherit;outline:none;min-width:0}
-input:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #62e6b41c}input{min-height:51px;font-size:17px;letter-spacing:.4px}textarea{min-height:116px;resize:vertical;line-height:1.5}
-input[type=file]{padding:10px;font-size:13px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-button{appearance:none;border:0;border-radius:13px;background:var(--mint);color:var(--mint-dark);font:800 14px inherit;font-size:14px;font-weight:850;padding:14px 17px;min-height:49px;cursor:pointer;box-shadow:0 5px 16px #42d9a022}
-button.secondary{background:#263954;color:#eef5ff;box-shadow:none;border:1px solid #344966}
-button:disabled{opacity:.4;cursor:not-allowed}
-.preview{margin-top:14px;background:#fff;border-radius:17px;min-height:180px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#pcCanvas{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;image-rendering:pixelated}
-.status{min-height:22px;margin:12px 1px 0;font-size:13px;color:#9fb1ca;overflow-wrap:anywhere}.status.ok{color:#7ce9bd}.status.err{color:#ffd080}
-.result{min-height:132px;margin-top:12px}
-.helper{background:#2b271b;border:1px solid #55452a;border-left:3px solid var(--gold);border-radius:13px;padding:12px 13px;color:#f5dfad;font-size:12px;line-height:1.55;margin-top:13px}
-.divider{height:1px;background:var(--line);margin:18px 0}
+:root{color-scheme:dark;--bg:#0b1220;--line:#263751;--muted:#9aabc4;--text:#f3f7ff;--mint:#62e6b4;--gold:#f3c56c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203653 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{width:min(100%,680px);margin:auto;padding:env(safe-area-inset-top) 14px calc(32px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8bf2ce,#39c995);display:grid;place-items:center;color:#06251b;font-size:23px;font-weight:950}.brand-name{font-size:18px;font-weight:850}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:750}.pill{border:1px solid #2e5d50;background:#102b28;color:#8bf0c9;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800}
+.hero{padding:8px 2px 18px}.eyebrow{color:var(--mint);font-size:11px;font-weight:850;letter-spacing:1.6px}.hero h1{font-size:clamp(27px,7vw,36px);line-height:1.12;letter-spacing:-1.1px;margin:8px 0}.hero p,.sub{color:var(--muted);margin:0}.card{background:linear-gradient(160deg,#152238,#111b2d);border:1px solid var(--line);border-radius:22px;padding:18px;margin:13px 0;box-shadow:0 12px 32px #0002}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step{width:34px;height:34px;border-radius:11px;background:#203b4b;color:#8af0c9;display:grid;place-items:center;font-weight:900}.card h2{font-size:18px;margin:0}.sub{font-size:13px;margin:5px 0 15px}
+label{display:block;font-size:13px;font-weight:750;margin:15px 0 7px;color:#e4ebf7}input,textarea{display:block;width:100%;background:#0d1728;border:1px solid #344762;border-radius:13px;padding:14px;color:var(--text);font:inherit;outline:none;min-width:0}input:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #62e6b41c}input{min-height:51px;font-size:17px}textarea{min-height:116px;resize:vertical;line-height:1.5}input[type=file]{padding:10px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{appearance:none;border:0;border-radius:13px;background:var(--mint);color:#06251b;font-size:14px;font-weight:850;padding:14px 17px;min-height:49px;cursor:pointer}button.secondary{background:#263954;color:#eef5ff;border:1px solid #344966}button:disabled{opacity:.4;cursor:not-allowed}
+.preview{margin-top:14px;background:#fff;border-radius:17px;min-height:160px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}#pcCanvas{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;image-rendering:pixelated}
+.status{min-height:22px;margin:12px 1px 0;font-size:13px;color:#9fb1ca;overflow-wrap:anywhere}.status.ok{color:#7ce9bd}.status.err{color:#ffd080}.result{min-height:132px;margin-top:12px}
+.helper{background:#2b271b;border:1px solid #55452a;border-left:3px solid var(--gold);border-radius:13px;padding:12px 13px;color:#f5dfad;font-size:12px;line-height:1.55;margin-top:13px}.divider{height:1px;background:var(--line);margin:18px 0}
+.camera-box{position:relative;background:#050a12;border:1px solid #344762;border-radius:16px;overflow:hidden;margin-top:13px;aspect-ratio:4/3;display:none}.camera-box video{width:100%;height:100%;object-fit:cover}.scan-guide{position:absolute;left:7%;right:7%;top:25%;bottom:25%;border:2px solid var(--mint);border-radius:12px;box-shadow:0 0 0 999px #0006;pointer-events:none}.scan-guide:after{content:"Posisikan seluruh kode di dalam bingkai";position:absolute;top:calc(100% + 8px);left:0;right:0;text-align:center;font-size:11px;color:white;text-shadow:0 1px 3px #000}
 footer{text-align:center;color:#71839e;font-size:11px;padding:18px 8px 8px}
-@media(max-width:420px){.app{padding-left:12px;padding-right:12px}.card{padding:15px;border-radius:19px}.actions button{flex:1 1 100%}.hero h1{font-size:29px}}
+@media(max-width:420px){.card{padding:15px;border-radius:19px}.actions button{flex:1 1 100%}.hero h1{font-size:29px}}
 </style>
 </head>
-<body>
-<main class="app">
-<header class="topbar">
- <div class="brand"><div class="logo">P</div><div><div class="brand-name">PhoneCode Studio</div><div class="brand-sub">DIGIT DATA TECHNOLOGY</div></div></div>
- <span class="pill">PC1 · BETA</span>
-</header>
-<section class="hero">
- <div class="eyebrow">PHONE-SHAPED DATA ENCODER</div>
- <h1>Data tersembunyi.<br>Angka tetap terlihat.</h1>
- <p>Buat kode visual berbentuk nomor HP, lalu uji pembacaan kembali dari file PNG asli.</p>
-</section>
-
+<body><main class="app">
+<header class="topbar"><div class="brand"><div class="logo">P</div><div><div class="brand-name">PhoneCode Studio</div><div class="brand-sub">DIGIT DATA TECHNOLOGY</div></div></div><span class="pill">PC1 · BETA</span></header>
+<section class="hero"><div class="eyebrow">PHONE-SHAPED DATA ENCODER</div><h1>Data tersembunyi.<br>Angka tetap terlihat.</h1><p>Buat kode visual berbentuk nomor HP, lalu baca kembali lewat kamera atau file PNG.</p></section>
 <section class="card">
- <div class="card-head"><span class="step">01</span><h2>Buat PhoneCode</h2></div>
- <p class="sub">Masukkan nomor yang membentuk siluet kode dan data yang ingin disandikan.</p>
- <label for="pcPhone">Nomor HP pembentuk kode</label>
- <input id="pcPhone" inputmode="numeric" autocomplete="tel" maxlength="16" value="085601817789" placeholder="Contoh: 081234567890">
- <label for="pcPayload">Data yang disandikan · payload QRIS atau teks</label>
- <textarea id="pcPayload" spellcheck="false" placeholder="Tempel payload QRIS di sini"></textarea>
- <div class="actions"><button id="pcMake">Buat PhoneCode</button><button id="pcSave" class="secondary" disabled>Simpan PNG</button></div>
- <div class="preview"><canvas id="pcCanvas" width="900" height="240"></canvas></div>
- <p class="status" id="pcStatus" role="status">Masukkan nomor dan data, lalu tekan Buat PhoneCode.</p>
- <div class="helper">PhoneCode PC1 adalah format eksperimental. Kode ini belum dikenali oleh aplikasi QRIS biasa dan belum dapat digunakan langsung untuk menerima pembayaran.</div>
+<div class="card-head"><span class="step">01</span><h2>Buat PhoneCode</h2></div><p class="sub">Masukkan nomor pembentuk siluet dan data yang ingin disandikan.</p>
+<label for="pcPhone">Nomor HP pembentuk kode</label><input id="pcPhone" inputmode="numeric" autocomplete="tel" maxlength="16" value="085601817789" placeholder="Contoh: 081234567890">
+<label for="pcPayload">Data yang disandikan · payload QRIS atau teks</label><textarea id="pcPayload" spellcheck="false" placeholder="Tempel payload QRIS di sini"></textarea>
+<div class="actions"><button id="pcMake">Buat PhoneCode</button><button id="pcSave" class="secondary" disabled>Simpan PNG</button></div>
+<div class="preview"><canvas id="pcCanvas" width="900" height="240"></canvas></div><p class="status" id="pcStatus" role="status">Masukkan nomor dan data, lalu tekan Buat PhoneCode.</p>
+<div class="helper">PhoneCode PC1 adalah format eksperimental. Kode ini belum dikenali aplikasi QRIS biasa dan belum dapat digunakan langsung untuk menerima pembayaran.</div>
 </section>
-
 <section class="card">
- <div class="card-head"><span class="step">02</span><h2>Baca PhoneCode</h2></div>
- <p class="sub">Uji file PNG asli yang dihasilkan dari bagian Buat PhoneCode. Untuk PC1, nomor pembentuk kode masih perlu dimasukkan.</p>
- <label for="pcReadPhone">Nomor HP pada kode</label>
- <input id="pcReadPhone" inputmode="numeric" maxlength="16" value="085601817789" placeholder="Masukkan nomor yang sama">
- <label for="pcFile">File PhoneCode PNG</label>
- <input id="pcFile" type="file" accept="image/png">
- <div class="actions"><button id="pcRead">Baca PhoneCode</button></div>
- <p class="status" id="pcReadStatus" role="status">Pilih PNG asli untuk mulai membaca.</p>
- <div class="divider"></div>
- <label for="pcDecoded">Data hasil pembacaan</label>
- <textarea class="result" id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
- <div class="actions"><button id="pcCopy" class="secondary" disabled>Salin hasil</button></div>
- <div class="helper">Gunakan PNG asli tanpa screenshot, crop, resize, atau kompresi. Pembacaan kamera langsung dan koreksi perspektif belum tersedia pada format PC1.</div>
+<div class="card-head"><span class="step">02</span><h2>Baca lewat kamera</h2></div><p class="sub">Arahkan kamera ke gambar PhoneCode yang ditampilkan pada layar lain atau hasil cetak. Masukkan nomor yang digunakan saat membuat kode.</p>
+<label for="pcCameraPhone">Nomor HP pada kode</label><input id="pcCameraPhone" inputmode="numeric" maxlength="16" value="085601817789" placeholder="Nomor 8–16 digit">
+<div class="actions"><button id="pcStartCamera">Buka kamera</button><button id="pcStopCamera" class="secondary" disabled>Tutup kamera</button><button id="pcCapture" class="secondary" disabled>Ambil & baca</button></div>
+<div class="camera-box" id="cameraBox"><video id="pcVideo" autoplay playsinline muted></video><div class="scan-guide"></div></div>
+<p class="status" id="pcCameraStatus" role="status">Kamera hanya aktif setelah Anda menekan Buka kamera dan memberi izin.</p>
+<div class="divider"></div><label for="pcCameraResult">Hasil pembacaan kamera</label><textarea class="result" id="pcCameraResult" readonly placeholder="Hasil kamera akan muncul di sini"></textarea>
+<div class="helper">Agar berhasil, tampilkan PNG asli dengan jelas, lurus, tidak terpotong, dan isi bingkai hijau. Versi ini membaca tangkapan kamera pada bidang lurus; koreksi perspektif, rotasi otomatis, dan pemindaian QRIS universal belum tersedia.</div>
 </section>
-<footer>PhoneCode Studio · Prototipe lokal · Tidak mengirim data ke server</footer>
+<section class="card">
+<div class="card-head"><span class="step">03</span><h2>Baca dari file PNG</h2></div><p class="sub">Alternatif jika kamera tidak tersedia. Gunakan PNG asli tanpa screenshot atau kompresi.</p>
+<label for="pcReadPhone">Nomor HP pada kode</label><input id="pcReadPhone" inputmode="numeric" maxlength="16" value="085601817789">
+<label for="pcFile">File PhoneCode PNG</label><input id="pcFile" type="file" accept="image/png">
+<div class="actions"><button id="pcRead">Baca PhoneCode</button><button id="pcCopy" class="secondary" disabled>Salin hasil</button></div>
+<p class="status" id="pcReadStatus" role="status">Pilih PNG asli untuk mulai membaca.</p>
+<label for="pcDecoded">Data hasil pembacaan</label><textarea class="result" id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
+</section>
+<footer>PhoneCode Studio · Prototipe lokal · Kamera berjalan di perangkat, tidak mengirim video ke server</footer>
 </main>
 <script>
-function pcBits(bytes){const out=[];for(const b of bytes)for(let i=7;i>=0;i--)out.push((b>>i)&1);return out;}
+const $=id=>document.getElementById(id);
+const glyphs={
+'0':['01110','10001','10011','10101','11001','10001','01110'],
+'1':['00100','01100','00100','00100','00100','00100','01110'],
+'2':['01110','10001','00001','00010','00100','01000','11111'],
+'3':['11110','00001','00001','01110','00001','00001','11110'],
+'4':['00010','00110','01010','10010','11111','00010','00010'],
+'5':['11111','10000','10000','11110','00001','00001','11110'],
+'6':['01110','10000','10000','11110','10001','10001','01110'],
+'7':['11111','00001','00010','00100','01000','01000','01000'],
+'8':['01110','10001','10001','01110','10001','10001','01110'],
+'9':['01110','10001','10001','01111','00001','00001','01110']};
 function pcCrc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
-function makePhoneCode(){
- const phone=$('pcPhone').value.replace(/\D/g,''), payload=$('pcPayload').value;
- const status=$('pcStatus'), canvas=$('pcCanvas');
- if(!/^\d{8,16}$/.test(phone)){status.textContent='Nomor harus terdiri dari 8–16 angka.';return;}
- if(!payload){status.textContent='Masukkan data yang ingin disandikan.';return;}
- const enc=new TextEncoder(), p=enc.encode(payload);
- if(p.length>65535){status.textContent='Data terlalu panjang untuk prototipe.';return;}
- const body=new Uint8Array(2+p.length+4);body[0]=(p.length>>8)&255;body[1]=p.length&255;body.set(p,2);
- const crc=pcCrc32(body);body[body.length-4]=(crc>>>24)&255;body[body.length-3]=(crc>>>16)&255;body[body.length-2]=(crc>>>8)&255;body[body.length-1]=crc&255;
- const bytes=new Uint8Array([80,67,49,...enc.encode(phone),0,...body]); // PC1 + phone + separator + length/payload/CRC
- const bits=pcBits(bytes);
- const glyphsLocal=glyphs;
- const active=[];
- for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
- const cell=14, micro=2, digitW=cell*micro*5, digitH=cell*micro*7, digitGap=18;
- const bitsPerStrokeCell=72;
- const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*bitsPerStrokeCell;
- if(bits.length>capacity){status.textContent='Data terlalu panjang ('+bits.length+' bit). Kapasitas pola angka ini '+capacity+' bit. Coba payload lebih pendek.';return;}
- const width=phone.length*digitW+(phone.length-1)*digitGap+40,height=digitH+60;
- canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
- let bitIndex=0,x0=20; const y0=30;
- active.forEach(rows=>{
-  rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5);
-   const px=x0+gx*cell*micro, py=y0+gy*cell*micro;
-   // Solid tile perimeter preserves the digit stroke.
-   ctx.fillStyle='#000';ctx.fillRect(px,py,cell*micro,cell*micro);
-   // Each data bit uses a complementary black/white pair: every tile stays textured,
-   // and no digit becomes visually plain just because its bits are all 1 or all 0.
-   for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){
-    const bit=bitIndex<bits.length?bits[bitIndex++]:((gx+gy+sx+sy)&1);
-    const firstIsWhite=bit===1;
-    ctx.fillStyle=firstIsWhite?'#fff':'#000';
-    ctx.fillRect(px+2+sx*2,py+2+sy*2,2,2);
-    ctx.fillStyle=firstIsWhite?'#000':'#fff';
-    ctx.fillRect(px+2+(sx+1)*2,py+2+sy*2,2,2);
-   }
-  });
-  x0+=digitW+digitGap;
- });
- $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; setiap bit memakai pasangan modul hitam-putih di dalam goresan angka agar tekstur tersebar merata. Format PC1; decoder kamera belum dibuat.';
-}
-$('pcMake').onclick=makePhoneCode;
-$('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
-
-
-function pcReadPhoneCode(){
- const phone=$('pcReadPhone').value.replace(/\D/g,''), file=$('pcFile').files[0], out=$('pcDecoded'), status=$('pcReadStatus');
- out.value='';status.textContent='';
- if(!/^\d{8,16}$/.test(phone)){status.textContent='Masukkan nomor 8–16 digit yang dipakai saat membuat PhoneCode.';return;}
- if(!file){status.textContent='Pilih file PNG asli dari tombol Simpan PhoneCode PNG.';return;}
- const img=new Image();
- img.onload=()=>{
-  try{
-   const cell=14,micro=2,digitW=cell*micro*5,digitH=cell*micro*7,digitGap=18;
-   const active=[];
-   for(const ch of phone)active.push(glyphs[ch].join('').split('').map(x=>x==='1'));
-   const expectedW=phone.length*digitW+(phone.length-1)*digitGap+40, expectedH=digitH+60;
-   if(img.naturalWidth!==expectedW||img.naturalHeight!==expectedH){status.textContent='Ukuran PNG tidak cocok dengan format PC1 atau gambar telah diubah. Diperlukan '+expectedW+'×'+expectedH+' piksel.';return;}
-   const cv=document.createElement('canvas');cv.width=expectedW;cv.height=expectedH;
-   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
-   const data=cx.getImageData(0,0,expectedW,expectedH).data;
-   const bitList=[];let x0=20,y0=30;
-   const lum=(x,y)=>{const k=(y*expectedW+x)*4;return (data[k]*299+data[k+1]*587+data[k+2]*114)/1000;};
-   active.forEach(rows=>{
-    rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5),px=x0+gx*cell*micro,py=y0+gy*cell*micro;
-     for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){
-      const first=lum(px+3+sx*2,py+3+sy*2),second=lum(px+5+sx*2,py+3+sy*2);
-      if(Math.abs(first-second)<80)throw new Error('Kontras pola tidak cukup. Gunakan PNG asli, jangan screenshot atau kompres gambar.');
-      bitList.push(first>second?1:0);
-     }
-    });
-    x0+=digitW+digitGap;
-   });
-   const readBytes=n=>{if(bitList.length<n*8)throw new Error('Data tidak lengkap.');const a=new Uint8Array(n);for(let i=0;i<n;i++){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bitList[i*8+j];a[i]=v;}return a;};
-   const head=readBytes(3+phone.length+1+2);
-   if(head[0]!==80||head[1]!==67||head[2]!==49)throw new Error('Header PC1 tidak cocok. Periksa nomor HP atau file PNG.');
-   const decodedPhone=new TextDecoder().decode(head.slice(3,3+phone.length));
-   if(decodedPhone!==phone||head[3+phone.length]!==0)throw new Error('Nomor HP tidak cocok dengan data di dalam PhoneCode.');
-   const len=(head[4+phone.length]<<8)|head[5+phone.length];
-   const total=3+phone.length+1+2+len+4;
-   if(total*8>bitList.length)throw new Error('Panjang payload melebihi kapasitas pola.');
-   const all=readBytes(total);
-   const body=all.slice(3+phone.length+1,total);
-   const payloadBytes=body.slice(2,2+len);
-   const stored=((body[2+len]<<24)|(body[3+len]<<16)|(body[4+len]<<8)|body[5+len])>>>0;
-   // Encoder PC1 menghitung CRC atas [panjang + payload + empat byte nol],
-   // lalu menulis CRC ke empat byte terakhir. Pulihkan buffer nol tersebut sebelum cek.
-   const crcInput=body.slice(0,2+len+4);
-   crcInput.fill(0,2+len);
-   const actual=pcCrc32(crcInput);
-   if(stored!==actual)throw new Error('CRC tidak cocok. Pastikan PNG dibuat oleh PhoneCode terbaru dan nomor HP benar.');
-   const payload=new TextDecoder('utf-8',{fatal:true}).decode(payloadBytes);
-   out.value=payload;status.textContent='Berhasil membaca PhoneCode PC1. Nomor cocok, panjang payload '+len+' byte, CRC valid.';
-  }catch(e){status.textContent='Gagal membaca: '+e.message;}
- };
- img.onerror=()=>status.textContent='File gambar tidak dapat dibuka.';
- img.src=URL.createObjectURL(file);
-}
-$('pcRead').onclick=pcReadPhoneCode;
-
-$('pcMake').onclick=makePhoneCode;
-$('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
-$('pcRead').onclick=pcReadPhoneCode;
-$('pcCopy').onclick=async()=>{const value=$('pcDecoded').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('pcReadStatus').textContent='Payload berhasil disalin.';}catch(e){$('pcReadStatus').textContent='Tidak dapat menyalin otomatis. Tekan lama teks hasil untuk menyalin.';}};
-const originalRead=pcReadPhoneCode;
+function makePacket(phone,payload){const enc=new TextEncoder(),p=enc.encode(payload);if(p.length>65535)throw Error('Payload terlalu panjang.');const body=new Uint8Array(2+p.length+4);body[0]=p.length>>8;body[1]=p.length&255;body.set(p,2);const crc=pcCrc32(body);body.set([(crc>>>24)&255,(crc>>>16)&255,(crc>>>8)&255,crc&255],2+p.length);return new Uint8Array([80,67,49,...enc.encode(phone),0,...body]);}
+function bytesToBits(bytes){const bits=[];for(const b of bytes)for(let i=7;i>=0;i--)bits.push((b>>i)&1);return bits;}
+function layout(phone){const cell=14,micro=2,digitW=cell*micro*5,digitH=cell*micro*7,digitGap=18;const strokes=[];for(let di=0;di<phone.length;di++){const rows=glyphs[phone[di]];if(!rows)throw Error('Nomor hanya boleh berisi angka.');rows.join('').split('').forEach((v,j)=>{if(v==='1')strokes.push({x:20+di*(digitW+digitGap)+(j%5)*cell*micro,y:30+Math.floor(j/5)*cell*micro});});}return {width:phone.length*digitW+(phone.length-1)*digitGap+40,height:digitH+60,strokes};}
+function drawPhoneCode(phone,payload){const packet=makePacket(phone,payload),bits=bytesToBits(packet),L=layout(phone),capacity=L.strokes.length*72;if(bits.length>capacity)throw Error('Data '+bits.length+' bit melebihi kapasitas '+capacity+' bit untuk nomor ini.');const c=$('pcCanvas');c.width=L.width;c.height=L.height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);let bi=0;for(const s of L.strokes){ctx.fillStyle='#000';ctx.fillRect(s.x,s.y,28,28);for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){const bit=bi<bits.length?bits[bi++]:((sx+sy)&1);const first=bit===1;ctx.fillStyle=first?'#fff':'#000';ctx.fillRect(s.x+2+sx*2,s.y+2+sy*2,2,2);ctx.fillStyle=first?'#000':'#fff';ctx.fillRect(s.x+4+sx*2,s.y+2+sy*2,2,2);}}return {bits:bits.length,capacity};}
+function readFromImage(image,phone){const L=layout(phone),c=document.createElement('canvas');c.width=L.width;c.height=L.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,L.width,L.height);const data=ctx.getImageData(0,0,L.width,L.height).data;const lum=(x,y)=>{const i=(y*L.width+x)*4;return (data[i]*299+data[i+1]*587+data[i+2]*114)/1000;};const bits=[];for(const s of L.strokes)for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){const a=lum(s.x+3+sx*2,s.y+3+sy*2),b=lum(s.x+5+sx*2,s.y+3+sy*2);if(Math.abs(a-b)<70)throw Error('Kontras pola rendah. Pastikan gambar fokus, lurus, dan tidak silau.');bits.push(a>b?1:0);}const readBytes=n=>{if(bits.length<n*8)throw Error('Data tidak lengkap.');const out=new Uint8Array(n);for(let i=0;i<n;i++){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i*8+j];out[i]=v;}return out;};const head=readBytes(3+phone.length+1+2);if(head[0]!==80||head[1]!==67||head[2]!==49)throw Error('Header PC1 tidak cocok. Cek nomor atau posisi gambar.');const embeddedPhone=new TextDecoder().decode(head.slice(3,3+phone.length));if(embeddedPhone!==phone||head[3+phone.length]!==0)throw Error('Nomor HP tidak cocok.');const len=(head[4+phone.length]<<8)|head[5+phone.length],total=3+phone.length+1+2+len+4;if(total*8>bits.length)throw Error('Payload melebihi kapasitas pola.');const packet=readBytes(total),body=packet.slice(3+phone.length+1),payloadBytes=body.slice(2,2+len),stored=((body[2+len]<<24)|(body[3+len]<<16)|(body[4+len]<<8)|body[5+len])>>>0;const crcInput=body.slice(0,2+len+4);crcInput.fill(0,2+len);if(pcCrc32(crcInput)!==stored)throw Error('CRC tidak cocok. Gambar mungkin berubah atau pembacaan kamera belum pas.');return new TextDecoder('utf-8',{fatal:true}).decode(payloadBytes);}
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
-</script>
-</body></html>
+$('pcMake').onclick=()=>{const phone=$('pcPhone').value.replace(/\D/g,''),payload=$('pcPayload').value;try{if(!/^\d{8,16}$/.test(phone))throw Error('Nomor harus terdiri dari 8–16 angka.');if(!payload)throw Error('Masukkan data yang ingin disandikan.');const r=drawPhoneCode(phone,payload);$('pcSave').disabled=false;$('pcStatus').className='status ok';$('pcStatus').textContent='PhoneCode dibuat: '+r.bits+' bit digunakan dari kapasitas '+r.capacity+' bit.';}catch(e){$('pcSave').disabled=true;$('pcStatus').className='status err';$('pcStatus').textContent=e.message;}};
+$('pcSave').onclick=()=>download($('pcCanvas').toDataURL('image/png'),'phonecode-prototype.png');
+function readFile(file,phone){return new Promise((resolve,reject)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{try{const L=layout(phone);if(img.naturalWidth!==L.width||img.naturalHeight!==L.height)throw Error('Ukuran PNG tidak sesuai. Gunakan PNG asli tanpa resize atau screenshot.');resolve(readFromImage(img,phone));}catch(e){reject(e);}finally{URL.revokeObjectURL(url);}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('File gambar tidak dapat dibuka.'));};img.src=url;});}
+$('pcRead').onclick=async()=>{const phone=$('pcReadPhone').value.replace(/\D/g,''),file=$('pcFile').files[0];$('pcDecoded').value='';$('pcCopy').disabled=true;try{if(!/^\d{8,16}$/.test(phone))throw Error('Masukkan nomor 8–16 digit.');if(!file)throw Error('Pilih file PNG asli.');const value=await readFile(file,phone);$('pcDecoded').value=value;$('pcCopy').disabled=false;$('pcReadStatus').className='status ok';$('pcReadStatus').textContent='Berhasil membaca PC1. CRC valid.';}catch(e){$('pcReadStatus').className='status err';$('pcReadStatus').textContent='Gagal membaca: '+e.message;}};
+$('pcCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pcDecoded').value);$('pcReadStatus').textContent='Hasil berhasil disalin.';}catch(e){$('pcReadStatus').textContent='Tekan lama teks hasil untuk menyalin.';}};
+let cameraStream=null;
+$('pcStartCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Browser tidak mendukung kamera atau halaman bukan HTTPS.');cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});$('pcVideo').srcObject=cameraStream;await $('pcVideo').play();$('cameraBox').style.display='block';$('pcStartCamera').disabled=true;$('pcStopCamera').disabled=false;$('pcCapture').disabled=false;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='Kamera aktif. Posisikan seluruh PhoneCode di dalam bingkai hijau, lalu tekan Ambil & baca.';}catch(e){$('pcCameraStatus').className='status err';$('pcCameraStatus').textContent='Kamera tidak dapat dibuka: '+e.message;}};
+function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('pcVideo').srcObject=null;$('cameraBox').style.display='none';$('pcStartCamera').disabled=false;$('pcStopCamera').disabled=true;$('pcCapture').disabled=true;}
+$('pcStopCamera').onclick=stopCamera;
+$('pcCapture').onclick=()=>{const phone=$('pcCameraPhone').value.replace(/\D/g,''),video=$('pcVideo');try{if(!/^\d{8,16}$/.test(phone))throw Error('Masukkan nomor 8–16 digit.');if(!video.videoWidth)throw Error('Tunggu sampai kamera siap.');const L=layout(phone),frameW=video.videoWidth*.86,frameH=video.videoHeight*.50,side=Math.min(frameW,frameH*(L.width/L.height)),cropW=side,cropH=side*(L.height/L.width),sx=(video.videoWidth-cropW)/2,sy=(video.videoHeight-cropH)/2;const c=document.createElement('canvas');c.width=L.width;c.height=L.height;c.getContext('2d',{willReadFrequently:true}).drawImage(video,sx,sy,cropW,cropH,0,0,L.width,L.height);const payload=readFromImage(c,phone);$('pcCameraResult').value=payload;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='Berhasil membaca PhoneCode PC1 dari frame kamera. CRC valid.';}catch(e){$('pcCameraStatus').className='status err';$('pcCameraStatus').textContent='Belum terbaca: '+e.message+' Coba dekatkan kamera, luruskan, dan kurangi pantulan cahaya.';}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraStream)stopCamera();});
+</script></body></html>
