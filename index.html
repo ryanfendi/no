@@ -25,7 +25,7 @@ footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
 <body><main>
 <div class="eyebrow">PROTOTYPE V2 · COMPATIBILITY FIRST</div>
 <h1>PhoneShape QRIS</h1>
-<p>Versi kedua memisahkan QR yang harus tetap dapat dipindai dari ilustrasi nomor HP berbentuk modul kotak.</p>
+<p>Generator QRIS dengan desain nomor HP berbentuk piksel. Mode kompatibilitas menjaga seluruh QR standar tetap utuh; nomor ditampilkan sebagai bagian desain gabungan di bawah QR.</p>
 <section class="card">
 <label for="payload">1. Tempel data QRIS (payload teks)</label>
 <textarea id="payload" placeholder="Contoh format payload biasanya diawali 000201..."></textarea>
@@ -38,18 +38,18 @@ footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
 </section>
 <section class="card">
 <b>3. Hasil QR yang kompatibel</b>
-<p class="note">Ini QR standar yang membawa payload QRIS. Nomor HP tidak mengganti data QRIS.</p>
+<p class="note">QR standar ini membawa payload QRIS tanpa dimodifikasi. Nomor HP ditampilkan dalam desain kotak-kotak pada hasil gabungan.</p>
 <div class="preview"><div id="qr"></div></div>
-<div class="actions"><button id="saveqr" class="alt" disabled>Simpan QR standar PNG</button></div>
+<div class="actions"><button id="saveqr" class="alt" disabled>Simpan QR standar PNG</button><button id="savecombo" disabled>Simpan desain gabungan PNG</button></div>
 </section>
 <section class="card">
 <b>4. Eksperimen desain angka penuh</b>
-<p class="note">Angka tersusun dari kotak kecil sesuai contoh Anda. Ini gambar visual terpisah, bukan kode yang dapat dibaca scanner QRIS.</p>
+<p class="note">Angka tersusun dari kotak-kotak hitam. Ekspor gabungan menempatkan QRIS utuh bersama nomor HP dalam satu gambar; scanner membaca bagian QR standar.</p>
 <div class="preview" style="display:block">
  <div id="numeric"></div><div class="num-caption" id="numtext"></div>
 </div>
 <div class="actions"><button id="savenum" class="alt" disabled>Simpan desain angka PNG</button></div>
-<div class="warn">Batas teknis: scanner QR/QRIS biasa mencari struktur QR persegi, termasuk tiga pola penanda sudut. Jika seluruh pola itu dihilangkan dan diganti bentuk angka, scanner standar tidak akan mengenalinya. Karena itu V2 menjaga QR standar sebagai kode pembayaran dan membuat angka sebagai desain pendamping. Eksperimen menggabungkan keduanya perlu diuji dan tidak boleh dianggap kompatibel sebelum lolos pemindaian nyata.</div>
+<div class="warn">Penting: agar scanner biasa tetap dapat membaca, pola QRIS tidak boleh diubah menjadi bentuk angka. File gabungan mempertahankan QR standar utuh dan menampilkan angka sebagai desain pendamping. Uji hasil dengan aplikasi pembayaran sebelum digunakan untuk transaksi.</div>
 </section>
 <footer>Prototipe lokal. Library QR dimuat dari CDN; koneksi internet diperlukan untuk membuat QR.</footer>
 </main>
@@ -80,18 +80,18 @@ function drawDigits(value){
 }
 $('generate').onclick=()=>{
  const data=$('payload').value.trim(), num=$('phone').value.trim();
- qr.innerHTML='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;
+ qr.innerHTML='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;
  if(!data){status.textContent='Tempel data QRIS terlebih dahulu.';return;}
  if(!/^000201/.test(data)){status.textContent='Data tidak diawali 000201. Periksa apakah yang ditempel adalah payload QRIS.';return;}
  if(!window.QRCode){status.textContent='Library QR belum termuat. Periksa koneksi internet.';return;}
  try{
   new QRCode(qr,{text:data,width:300,height:300,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel[$('ecc').value]});
   drawDigits(num.replace(/\D/g,''));
-  $('saveqr').disabled=false;$('savenum').disabled=!num;
+  $('saveqr').disabled=false;$('savenum').disabled=!num;$('savecombo').disabled=!num;
   status.textContent='QR standar dibuat. Pastikan hasil diuji dengan aplikasi pembayaran sebelum dipakai.';
  }catch(e){status.textContent='Gagal membuat QR. Payload mungkin terlalu panjang atau tidak valid.';}
 };
-$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;};
+$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;};
 function qrCanvas(){return qr.querySelector('canvas');}
 $('saveqr').onclick=()=>{const c=qrCanvas();if(!c)return;download(c.toDataURL('image/png'),'phoneshape-qris-standar.png');};
 $('savenum').onclick=()=>{
@@ -102,5 +102,32 @@ $('savenum').onclick=()=>{
  let px=16;digits.forEach(ch=>{glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{if(bit==='1')x.fillRect(px+rx*14,16+ry*14,12,12);}));px+=digitW+gap;});
  download(c.toDataURL('image/png'),'phoneshape-angka.png');
 };
+
+$('savecombo').onclick=()=>{
+ const q=qrCanvas(), phone=$('phone').value.trim().replace(/\D/g,'');
+ if(!q||!phone)return;
+ const scale=2, pad=24, qrSize=300, cell=9, digitGap=9;
+ const digitW=5*cell+4*2, digitH=7*cell+6*2;
+ const digits=[...phone].filter(ch=>glyphs[ch]);
+ const groupW=digits.length*digitW+(digits.length-1)*digitGap;
+ const totalW=Math.max(qrSize,groupW)+pad*2;
+ const top=pad, qrLeft=(totalW-qrSize)/2;
+ const digitsTop=top+qrSize+28;
+ const totalH=digitsTop+digitH+pad+28;
+ const out=document.createElement('canvas');out.width=totalW*scale;out.height=totalH*scale;
+ const ctx=out.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,totalW,totalH);
+ ctx.drawImage(q,qrLeft,top,qrSize,qrSize);
+ let left=(totalW-groupW)/2;
+ ctx.fillStyle='#000';
+ digits.forEach(ch=>{
+  glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{
+   if(bit==='1')ctx.fillRect(left+rx*14,digitsTop+ry*14,12,12);
+  }));
+  left+=digitW+digitGap;
+ });
+ ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('NOMOR HP',totalW/2,totalH-10);
+ download(out.toDataURL('image/png'),'phoneshape-qris-gabungan.png');
+};
+
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
 </script></body></html>
