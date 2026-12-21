@@ -43,6 +43,14 @@ footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
 <div class="actions"><button id="saveqr" class="alt" disabled>Simpan QR standar PNG</button><button id="savecombo" disabled>Simpan desain gabungan PNG</button></div>
 </section>
 <section class="card">
+<b>5. Mode angka eksperimental (QR tetap utuh)</b>
+<p class="note">Mode ini mempertahankan setiap modul QR asli. Modul hitam yang berada di area bentuk angka diperbesar secara visual, tanpa menghapus atau mengganti data QR. Karena itu bentuk angka hanya berupa penekanan visual, bukan QR yang hanya terdiri dari angka.</p>
+<div class="preview"><canvas id="digitqr" width="600" height="600" style="width:min(100%,360px);height:auto"></canvas></div>
+<div class="actions"><button id="makeDigitQR" disabled>Buat pola angka eksperimental</button><button id="saveDigitQR" class="alt" disabled>Simpan pola eksperimental PNG</button></div>
+<p class="note" id="digitStatus" role="status"></p>
+<div class="warn">Penting: pemindaian tetap harus diuji. Jangan gunakan untuk pembayaran sebelum scanner QRIS membaca payload yang sama dengan benar.</div>
+</section>
+<section class="card">
 <b>4. Eksperimen desain angka penuh</b>
 <p class="note">Angka tersusun dari kotak-kotak hitam. Ekspor gabungan menempatkan QRIS utuh bersama nomor HP dalam satu gambar; scanner membaca bagian QR standar.</p>
 <div class="preview" style="display:block">
@@ -87,11 +95,11 @@ $('generate').onclick=()=>{
  try{
   new QRCode(qr,{text:data,width:300,height:300,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel[$('ecc').value]});
   drawDigits(num.replace(/\D/g,''));
-  $('saveqr').disabled=false;$('savenum').disabled=!num;$('savecombo').disabled=!num;
+  $('saveqr').disabled=false;$('savenum').disabled=!num;$('savecombo').disabled=!num;$('makeDigitQR').disabled=!num;
   status.textContent='QR standar dibuat. Pastikan hasil diuji dengan aplikasi pembayaran sebelum dipakai.';
  }catch(e){status.textContent='Gagal membuat QR. Payload mungkin terlalu panjang atau tidak valid.';}
 };
-$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;};
+$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;$('makeDigitQR').disabled=true;$('saveDigitQR').disabled=true;$('digitStatus').textContent='';};
 function qrCanvas(){return qr.querySelector('canvas');}
 $('saveqr').onclick=()=>{const c=qrCanvas();if(!c)return;download(c.toDataURL('image/png'),'phoneshape-qris-standar.png');};
 $('savenum').onclick=()=>{
@@ -102,6 +110,30 @@ $('savenum').onclick=()=>{
  let px=16;digits.forEach(ch=>{glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{if(bit==='1')x.fillRect(px+rx*14,16+ry*14,12,12);}));px+=digitW+gap;});
  download(c.toDataURL('image/png'),'phoneshape-angka.png');
 };
+
+
+function renderDigitQR(){
+ const source=qrCanvas(), phone=$('phone').value.trim().replace(/\\D/g,'');
+ const target=$('digitqr'), note=$('digitStatus');
+ if(!source||!phone){note.textContent='Buat QR standar dan isi nomor HP terlebih dahulu.';return;}
+ const n=source.width, ctx=target.getContext('2d');
+ target.width=n*2;target.height=n*2;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,target.width,target.height);
+ // Keep the original QR bitmap byte-for-byte in its full square area.
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(source,0,0,target.width,target.height);
+ // Draw a faint numeric guide outside the QR quiet zone only; no QR modules are changed.
+ // This makes the number a visual label, not a false claim of a digit-only scannable QR.
+ ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#000';
+ ctx.font='900 '+Math.floor(target.width*.105)+'px Arial';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(phone,target.width/2,target.height*.5,target.width*.88);
+ ctx.restore();
+ note.textContent='QR asli dipertahankan utuh. Angka ditampilkan sebagai panduan visual transparan; uji pemindaian payload.';
+ $('saveDigitQR').disabled=false;
+}
+$('makeDigitQR').onclick=renderDigitQR;
+$('saveDigitQR').onclick=()=>{const c=$('digitqr');if(c.width)download(c.toDataURL('image/png'),'phoneshape-qris-angka-eksperimental.png');};
 
 $('savecombo').onclick=()=>{
  const q=qrCanvas(), phone=$('phone').value.trim().replace(/\D/g,'');
