@@ -193,8 +193,8 @@ function makePhoneCode(){
  const glyphsLocal=glyphs;
  const active=[];
  for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
- const cell=14, micro=2, gap=0, digitW=5*cell*micro, digitH=7*cell*micro, digitGap=18;
- const bitsPerStrokeCell=(cell-2)*(cell-2);
+ const cell=14, micro=2, digitW=cell*micro*5, digitH=cell*micro*7, digitGap=18;
+ const bitsPerStrokeCell=16;
  const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*bitsPerStrokeCell;
  if(bits.length>capacity){status.textContent='Data terlalu panjang ('+bits.length+' bit). Kapasitas pola angka ini '+capacity+' bit. Coba payload lebih pendek.';return;}
  const width=phone.length*digitW+(phone.length-1)*digitGap+40,height=digitH+60;
@@ -204,18 +204,18 @@ function makePhoneCode(){
  active.forEach(rows=>{
   rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5);
    const px=x0+gx*cell*micro, py=y0+gy*cell*micro;
-   // Fixed dark perimeter keeps each active digit-stroke tile visible.
+   // Each active digit tile starts solid black, so the number remains bold.
    ctx.fillStyle='#000';ctx.fillRect(px,py,cell*micro,cell*micro);
-   // Encode bits only in the 6x6 interior; preserve a continuous bold outline.
-   for(let sy=1;sy<cell-1;sy++)for(let sx=1;sx<cell-1;sx++){
-    const bit=bitIndex<bits.length?bits[bitIndex++]:0;
-    if(!bit){ctx.fillStyle='#fff';ctx.fillRect(px+sx*micro,py+sy*micro,micro,micro);}
+   // Encode 16 bits as small 4x4 markers. White markers are inset in a black tile.
+   for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){
+    const bit=bitIndex<bits.length?bits[bitIndex++]:1;
+    if(!bit){ctx.fillStyle='#fff';ctx.fillRect(px+sx*6+1,py+sy*6+1,4,4);}
    }
   });
   x0+=digitW+digitGap;
  });
  $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; modul mikro diperkecil relatif terhadap goresan agar siluet digit lebih padat. Format PC1; decoder kamera belum dibuat.';
+ status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; modul data ditampilkan sebagai tanda kecil di dalam goresan hitam agar angka lebih tebal. Format PC1; decoder kamera belum dibuat.';
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
