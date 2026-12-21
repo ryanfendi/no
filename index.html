@@ -220,7 +220,7 @@ function makePhoneCode(){
   x0+=digitW+digitGap;
  });
  $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; data dikodekan dengan tanda mikro 2×2 di dalam goresan hitam agar siluet angka tetap dominan. Format PC1; decoder kamera belum dibuat.';
+ status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; setiap bit memakai pasangan modul hitam-putih di dalam goresan angka agar tekstur tersebar merata. Format PC1; decoder kamera belum dibuat.';
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
