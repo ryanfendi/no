@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneShape QRIS V2</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1020;--panel:#151f34;--line:#2c3b59;--muted:#aab7cf;--mint:#6ce6b5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#090f1d,#111d32);font:15px system-ui,Arial;color:#f4f7ff}
+main{max-width:800px;margin:auto;padding:20px 14px 40px}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.13em}
+h1{margin:5px 0;font-size:28px}p{color:var(--muted);line-height:1.5}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+label{display:block;font-weight:750;margin:12px 0 7px}textarea,input,select{width:100%;background:#0b1427;color:#fff;border:1px solid #405171;border-radius:11px;padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}
+button{border:0;border-radius:11px;background:var(--mint);color:#062016;padding:12px 15px;font-weight:850;cursor:pointer}button.alt{background:#2b3b59;color:white}button:disabled{opacity:.45}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{color:var(--mint);font-weight:700;min-height:22px;margin-top:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:580px){.cols{grid-template-columns:1fr}}
+.preview{background:#fff;color:#111;border-radius:13px;min-height:250px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:auto}
+#qr canvas,#qr img{max-width:100%;height:auto!important}#numeric{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
+.digit{display:grid;grid-template-columns:repeat(5, minmax(5px,12px));grid-template-rows:repeat(7,minmax(5px,12px));gap:2px}
+.pixel{background:#111;border-radius:1px}.pixel.off{background:transparent}
+.num-caption{text-align:center;color:#111;font-weight:800;letter-spacing:2px;margin-top:12px;overflow-wrap:anywhere}
+.note{font-size:13px}.warn{padding:11px;border-radius:10px;background:#302819;border-left:3px solid #efbd63;color:#ffe3ac;font-size:13px;line-height:1.5}
+footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">PROTOTYPE V2 · COMPATIBILITY FIRST</div>
+<h1>PhoneShape QRIS</h1>
+<p>Versi kedua memisahkan QR yang harus tetap dapat dipindai dari ilustrasi nomor HP berbentuk modul kotak.</p>
+<section class="card">
+<label for="payload">1. Tempel data QRIS (payload teks)</label>
+<textarea id="payload" placeholder="Contoh format payload biasanya diawali 000201..."></textarea>
+<label for="phone">2. Nomor HP untuk desain angka</label>
+<input id="phone" inputmode="numeric" maxlength="20" placeholder="081234567890">
+<label for="ecc">Koreksi kesalahan QR</label>
+<select id="ecc"><option value="H">Tinggi (H) — lebih tahan, kapasitas lebih kecil</option><option value="Q">Quartile (Q)</option><option value="M">Medium (M)</option><option value="L">Rendah (L) — kapasitas lebih besar</option></select>
+<div class="actions"><button id="generate">Buat hasil</button><button class="alt" id="reset">Bersihkan</button></div>
+<div class="status" id="status" role="status"></div>
+</section>
+<section class="card">
+<b>3. Hasil QR yang kompatibel</b>
+<p class="note">Ini QR standar yang membawa payload QRIS. Nomor HP tidak mengganti data QRIS.</p>
+<div class="preview"><div id="qr"></div></div>
+<div class="actions"><button id="saveqr" class="alt" disabled>Simpan QR standar PNG</button></div>
+</section>
+<section class="card">
+<b>4. Eksperimen desain angka penuh</b>
+<p class="note">Angka tersusun dari kotak kecil sesuai contoh Anda. Ini gambar visual terpisah, bukan kode yang dapat dibaca scanner QRIS.</p>
+<div class="preview" style="display:block">
+ <div id="numeric"></div><div class="num-caption" id="numtext"></div>
+</div>
+<div class="actions"><button id="savenum" class="alt" disabled>Simpan desain angka PNG</button></div>
+<div class="warn">Batas teknis: scanner QR/QRIS biasa mencari struktur QR persegi, termasuk tiga pola penanda sudut. Jika seluruh pola itu dihilangkan dan diganti bentuk angka, scanner standar tidak akan mengenalinya. Karena itu V2 menjaga QR standar sebagai kode pembayaran dan membuat angka sebagai desain pendamping. Eksperimen menggabungkan keduanya perlu diuji dan tidak boleh dianggap kompatibel sebelum lolos pemindaian nyata.</div>
+</section>
+<footer>Prototipe lokal. Library QR dimuat dari CDN; koneksi internet diperlukan untuk membuat QR.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const glyphs={
+'0':['01110','10001','10011','10101','11001','10001','01110'],
+'1':['00100','01100','00100','00100','00100','00100','01110'],
+'2':['01110','10001','00001','00010','00100','01000','11111'],
+'3':['11110','00001','00001','01110','00001','00001','11110'],
+'4':['00010','00110','01010','10010','11111','00010','00010'],
+'5':['11111','10000','10000','11110','00001','00001','11110'],
+'6':['01110','10000','10000','11110','10001','10001','01110'],
+'7':['11111','00001','00010','00100','01000','01000','01000'],
+'8':['01110','10001','10001','01110','10001','10001','01110'],
+'9':['01110','10001','10001','01111','00001','00001','01110']
+};
+const $=id=>document.getElementById(id), qr=$('qr'), status=$('status');
+function drawDigits(value){
+ $('numeric').innerHTML='';
+ for(const ch of value){
+  if(!glyphs[ch])continue;
+  const d=document.createElement('div');d.className='digit';
+  glyphs[ch].join('').split('').forEach(bit=>{const s=document.createElement('span');s.className='pixel'+(bit==='1'?'':' off');d.appendChild(s);});
+  $('numeric').appendChild(d);
+ }
+ $('numtext').textContent=value;
+}
+$('generate').onclick=()=>{
+ const data=$('payload').value.trim(), num=$('phone').value.trim();
+ qr.innerHTML='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;
+ if(!data){status.textContent='Tempel data QRIS terlebih dahulu.';return;}
+ if(!/^000201/.test(data)){status.textContent='Data tidak diawali 000201. Periksa apakah yang ditempel adalah payload QRIS.';return;}
+ if(!window.QRCode){status.textContent='Library QR belum termuat. Periksa koneksi internet.';return;}
+ try{
+  new QRCode(qr,{text:data,width:300,height:300,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel[$('ecc').value]});
+  drawDigits(num.replace(/\D/g,''));
+  $('saveqr').disabled=false;$('savenum').disabled=!num;
+  status.textContent='QR standar dibuat. Pastikan hasil diuji dengan aplikasi pembayaran sebelum dipakai.';
+ }catch(e){status.textContent='Gagal membuat QR. Payload mungkin terlalu panjang atau tidak valid.';}
+};
+$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;};
+function qrCanvas(){return qr.querySelector('canvas');}
+$('saveqr').onclick=()=>{const c=qrCanvas();if(!c)return;download(c.toDataURL('image/png'),'phoneshape-qris-standar.png');};
+$('savenum').onclick=()=>{
+ const el=$('numeric'), text=$('numtext').textContent;if(!text)return;
+ const scale=4, gap=8, digitW=5*12+4*2, digitH=7*12+6*2;
+ const digits=[...text].filter(x=>glyphs[x]);const w=32+digits.length*digitW+(digits.length-1)*gap,h=digitH+32;
+ const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.scale(scale,scale);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';
+ let px=16;digits.forEach(ch=>{glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{if(bit==='1')x.fillRect(px+rx*14,16+ry*14,12,12);}));px+=digitW+gap;});
+ download(c.toDataURL('image/png'),'phoneshape-angka.png');
+};
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
+</script></body></html>
