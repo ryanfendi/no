@@ -209,13 +209,13 @@ function makePhoneCode(){
    // Encode 16 bits as small 4x4 markers. White markers are inset in a black tile.
    for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){
     const bit=bitIndex<bits.length?bits[bitIndex++]:1;
-    if(!bit){ctx.fillStyle='#fff';ctx.fillRect(px+sx*6+1,py+sy*6+1,4,4);}
+    if(!bit){ctx.fillStyle='#fff';ctx.fillRect(px+sx*6+2,py+sy*6+2,2,2);}
    }
   });
   x0+=digitW+digitGap;
  });
  $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; modul data ditampilkan sebagai tanda kecil di dalam goresan hitam agar angka lebih tebal. Format PC1; decoder kamera belum dibuat.';
+ status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; data dikodekan dengan tanda mikro 2×2 di dalam goresan hitam agar siluet angka tetap dominan. Format PC1; decoder kamera belum dibuat.';
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
