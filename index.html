@@ -278,11 +278,12 @@ function pcReadPhoneCode(){
    const body=all.slice(3+phone.length+1,total);
    const payloadBytes=body.slice(2,2+len);
    const stored=((body[2+len]<<24)|(body[3+len]<<16)|(body[4+len]<<8)|body[5+len])>>>0;
-   const checkBytes=body.slice(0,2+len), actual=pcCrc32(checkBytes);
-   // PC1 awal menghitung CRC pada buffer body yang masih memiliki 4 byte nol di ekor.
-   // Terima CRC standar dan CRC versi encoder awal agar PNG lama tetap dapat dibaca.
-   const legacyCheck=pcCrc32(body);
-   if(stored!==actual && stored!==legacyCheck)throw new Error('CRC tidak cocok. PNG tidak cocok dengan nomor atau data telah berubah.');
+   // Encoder PC1 menghitung CRC atas [panjang + payload + empat byte nol],
+   // lalu menulis CRC ke empat byte terakhir. Pulihkan buffer nol tersebut sebelum cek.
+   const crcInput=body.slice(0,2+len+4);
+   crcInput.fill(0,2+len);
+   const actual=pcCrc32(crcInput);
+   if(stored!==actual)throw new Error('CRC tidak cocok. Pastikan PNG dibuat oleh PhoneCode terbaru dan nomor HP benar.');
    const payload=new TextDecoder('utf-8',{fatal:true}).decode(payloadBytes);
    out.value=payload;status.textContent='Berhasil membaca PhoneCode PC1. Nomor cocok, panjang payload '+len+' byte, CRC valid.';
   }catch(e){status.textContent='Gagal membaca: '+e.message;}
