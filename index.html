@@ -3,12 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>PhoneCode Studio</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--line:#263751;--muted:#9aabc4;--text:#f3f7ff;--mint:#62e6b4;--gold:#f3c56c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203653 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.app{width:min(100%,680px);margin:auto;padding:env(safe-area-inset-top) 14px calc(32px + env(safe-area-inset-bottom))}
+.app{width:min(100%,680px);margin:auto;padding:env(safe-area-inset-top) 14px calc(112px + env(safe-area-inset-bottom))}
+.topbar{position:sticky;top:0;z-index:20;margin:0 -14px;padding:12px 16px 13px;background:#0b1220ed;backdrop-filter:blur(18px);border-bottom:1px solid #263751}
+.hero{padding:18px 3px 13px}.hero h1{font-size:clamp(26px,6vw,34px)}
+.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#0b1220ed;backdrop-filter:blur(20px);border-top:1px solid #293b54;display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr 1fr;align-items:end;gap:4px}
+.nav-item{border:0;background:transparent;color:#93a6c1;min-height:48px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:750}
+.nav-icon{font-size:20px;line-height:1.2}.nav-item.active{color:#83efc4}
+.nav-scan{margin-top:-29px;min-height:62px;border-radius:21px;background:linear-gradient(145deg,#8af2cb,#38c995);color:#06251b;box-shadow:0 8px 24px #36d39b45;border:4px solid #0b1220;font-size:10px}
+.nav-scan .nav-icon{font-size:25px}
+.card{scroll-margin-top:82px}.camera-box{aspect-ratio:16/9}
+.scan-guide{left:4%;right:4%;top:40%;bottom:40%;border-width:2px;border-radius:9px}
+.scan-guide:after{top:calc(100% + 5px);font-size:10px}
+@media(max-width:420px){.card{padding:15px;border-radius:19px}.actions button{flex:1 1 100%}.hero h1{font-size:28px}.brand-name{font-size:16px}.brand-sub{font-size:9px}.pill{font-size:10px}}
+@media(min-width:700px){.bottom-nav{max-width:680px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:18px 18px 0 0}}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8bf2ce,#39c995);display:grid;place-items:center;color:#06251b;font-size:23px;font-weight:950}.brand-name{font-size:18px;font-weight:850}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:750}.pill{border:1px solid #2e5d50;background:#102b28;color:#8bf0c9;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800}
 .hero{padding:8px 2px 18px}.eyebrow{color:var(--mint);font-size:11px;font-weight:850;letter-spacing:1.6px}.hero h1{font-size:clamp(27px,7vw,36px);line-height:1.12;letter-spacing:-1.1px;margin:8px 0}.hero p,.sub{color:var(--muted);margin:0}.card{background:linear-gradient(160deg,#152238,#111b2d);border:1px solid var(--line);border-radius:22px;padding:18px;margin:13px 0;box-shadow:0 12px 32px #0002}
 .card-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step{width:34px;height:34px;border-radius:11px;background:#203b4b;color:#8af0c9;display:grid;place-items:center;font-weight:900}.card h2{font-size:18px;margin:0}.sub{font-size:13px;margin:5px 0 15px}
@@ -24,7 +36,7 @@ footer{text-align:center;color:#71839e;font-size:11px;padding:18px 8px 8px}
 </head>
 <body><main class="app">
 <header class="topbar"><div class="brand"><div class="logo">P</div><div><div class="brand-name">PhoneCode Studio</div><div class="brand-sub">DIGIT DATA TECHNOLOGY</div></div></div><span class="pill">PC1 · BETA</span></header>
-<section class="hero"><div class="eyebrow">PHONE-SHAPED DATA ENCODER</div><h1>Data tersembunyi.<br>Angka tetap terlihat.</h1><p>Buat kode visual berbentuk nomor HP, lalu baca kembali lewat kamera atau file PNG.</p></section>
+<section class="hero" id="home"><div class="eyebrow">PHONE-SHAPED DATA ENCODER</div><h1>Data tersembunyi.<br>Angka tetap terlihat.</h1><p>Buat kode visual berbentuk nomor HP, lalu baca kembali lewat kamera atau file PNG.</p></section>
 <section class="card">
 <div class="card-head"><span class="step">01</span><h2>Buat PhoneCode</h2></div><p class="sub">Masukkan nomor pembentuk siluet dan data yang ingin disandikan.</p>
 <label for="pcPhone">Nomor HP pembentuk kode</label><input id="pcPhone" inputmode="numeric" autocomplete="tel" maxlength="16" value="085601817789" placeholder="Contoh: 081234567890">
@@ -34,9 +46,9 @@ footer{text-align:center;color:#71839e;font-size:11px;padding:18px 8px 8px}
 <div class="helper">PhoneCode PC1 adalah format eksperimental. Kode ini belum dikenali aplikasi QRIS biasa dan belum dapat digunakan langsung untuk menerima pembayaran.</div>
 </section>
 <section class="card">
-<div class="card-head"><span class="step">02</span><h2>Baca lewat kamera</h2></div><p class="sub">Arahkan kamera ke gambar PhoneCode yang ditampilkan pada layar lain atau hasil cetak. Masukkan nomor yang digunakan saat membuat kode.</p>
+<div class="card-head"><span class="step">02</span><h2>Baca lewat kamera</h2></div><p class="sub">Arahkan kamera ke PhoneCode. Pemindaian otomatis akan mencoba membaca kode secara berkala. Masukkan nomor pembentuk kode terlebih dahulu.</p>
 <label for="pcCameraPhone">Nomor HP pada kode</label><input id="pcCameraPhone" inputmode="numeric" maxlength="16" value="085601817789" placeholder="Nomor 8–16 digit">
-<div class="actions"><button id="pcStartCamera">Buka kamera</button><button id="pcStopCamera" class="secondary" disabled>Tutup kamera</button><button id="pcCapture" class="secondary" disabled>Ambil & baca</button></div>
+<div class="actions"><button id="pcStartCamera">Buka kamera</button><button id="pcStopCamera" class="secondary" disabled>Tutup kamera</button><button id="pcCapture" class="secondary" disabled>Coba baca sekarang</button></div>
 <div class="camera-box" id="cameraBox"><video id="pcVideo" autoplay playsinline muted></video><div class="scan-guide"></div></div>
 <p class="status" id="pcCameraStatus" role="status">Kamera hanya aktif setelah Anda menekan Buka kamera dan memberi izin.</p>
 <div class="divider"></div><label for="pcCameraResult">Hasil pembacaan kamera</label><textarea class="result" id="pcCameraResult" readonly placeholder="Hasil kamera akan muncul di sini"></textarea>
@@ -50,7 +62,7 @@ footer{text-align:center;color:#71839e;font-size:11px;padding:18px 8px 8px}
 <p class="status" id="pcReadStatus" role="status">Pilih PNG asli untuk mulai membaca.</p>
 <label for="pcDecoded">Data hasil pembacaan</label><textarea class="result" id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
 </section>
-<footer>PhoneCode Studio · Prototipe lokal · Kamera berjalan di perangkat, tidak mengirim video ke server</footer>
+<footer id="about">PhoneCode Studio · Prototipe lokal · Kamera berjalan di perangkat, tidak mengirim video ke server</footer>\n<nav class="bottom-nav" aria-label="Navigasi utama"><button class="nav-item active" data-target="home"><span class="nav-icon">⌂</span>Beranda</button><button class="nav-item" data-target="create"><span class="nav-icon">✦</span>Buat</button><button class="nav-item nav-scan" id="navScan"><span class="nav-icon">⌖</span>SCAN</button><button class="nav-item" data-target="file"><span class="nav-icon">▧</span>File PNG</button><button class="nav-item" data-target="about"><span class="nav-icon">⋯</span>Lainnya</button></nav>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -77,9 +89,11 @@ $('pcSave').onclick=()=>download($('pcCanvas').toDataURL('image/png'),'phonecode
 function readFile(file,phone){return new Promise((resolve,reject)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{try{const L=layout(phone);if(img.naturalWidth!==L.width||img.naturalHeight!==L.height)throw Error('Ukuran PNG tidak sesuai. Gunakan PNG asli tanpa resize atau screenshot.');resolve(readFromImage(img,phone));}catch(e){reject(e);}finally{URL.revokeObjectURL(url);}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('File gambar tidak dapat dibuka.'));};img.src=url;});}
 $('pcRead').onclick=async()=>{const phone=$('pcReadPhone').value.replace(/\D/g,''),file=$('pcFile').files[0];$('pcDecoded').value='';$('pcCopy').disabled=true;try{if(!/^\d{8,16}$/.test(phone))throw Error('Masukkan nomor 8–16 digit.');if(!file)throw Error('Pilih file PNG asli.');const value=await readFile(file,phone);$('pcDecoded').value=value;$('pcCopy').disabled=false;$('pcReadStatus').className='status ok';$('pcReadStatus').textContent='Berhasil membaca PC1. CRC valid.';}catch(e){$('pcReadStatus').className='status err';$('pcReadStatus').textContent='Gagal membaca: '+e.message;}};
 $('pcCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('pcDecoded').value);$('pcReadStatus').textContent='Hasil berhasil disalin.';}catch(e){$('pcReadStatus').textContent='Tekan lama teks hasil untuk menyalin.';}};
-let cameraStream=null;
-$('pcStartCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Browser tidak mendukung kamera atau halaman bukan HTTPS.');cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});$('pcVideo').srcObject=cameraStream;await $('pcVideo').play();$('cameraBox').style.display='block';$('pcStartCamera').disabled=true;$('pcStopCamera').disabled=false;$('pcCapture').disabled=false;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='Kamera aktif. Posisikan seluruh PhoneCode di dalam bingkai hijau, lalu tekan Ambil & baca.';}catch(e){$('pcCameraStatus').className='status err';$('pcCameraStatus').textContent='Kamera tidak dapat dibuka: '+e.message;}};
-function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('pcVideo').srcObject=null;$('cameraBox').style.display='none';$('pcStartCamera').disabled=false;$('pcStopCamera').disabled=true;$('pcCapture').disabled=true;}
+let cameraStream=null,scanLoopId=0,lastAutoScan=0,scanBusy=false;
+$('pcStartCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Browser tidak mendukung kamera atau halaman bukan HTTPS.');cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});$('pcVideo').srcObject=cameraStream;await $('pcVideo').play();$('cameraBox').style.display='block';$('pcStartCamera').disabled=true;$('pcStopCamera').disabled=false;$('pcCapture').disabled=false;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='Kamera aktif. Posisikan seluruh PhoneCode di dalam garis hijau. Pemindaian otomatis berjalan.';scanLoopId=requestAnimationFrame(autoScanLoop);}catch(e){$('pcCameraStatus').className='status err';$('pcCameraStatus').textContent='Kamera tidak dapat dibuka: '+e.message;}};
+function scanOneFrame(){const phone=$('pcCameraPhone').value.replace(/\\D/g,''),video=$('pcVideo');if(!/^\\d{8,16}$/.test(phone))throw Error('Masukkan nomor 8–16 digit.');if(!video.videoWidth)throw Error('Kamera sedang disiapkan.');const L=layout(phone),cropW=Math.min(video.videoWidth*.92,video.videoHeight*.22*(L.width/L.height)),cropH=cropW/(L.width/L.height),sx=(video.videoWidth-cropW)/2,sy=(video.videoHeight-cropH)/2,c=document.createElement('canvas');c.width=L.width;c.height=L.height;c.getContext('2d',{willReadFrequently:true}).drawImage(video,sx,sy,cropW,cropH,0,0,L.width,L.height);return readFromImage(c,phone);}
+function autoScanLoop(now){if(!cameraStream)return;if(now-lastAutoScan>650&&!scanBusy){lastAutoScan=now;scanBusy=true;try{const value=scanOneFrame();$('pcCameraResult').value=value;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='PhoneCode berhasil dipindai otomatis · CRC valid.';stopCamera();return;}catch(e){$('pcCameraStatus').className='status';$('pcCameraStatus').textContent='Mencari PhoneCode… pastikan kode lurus, fokus, dan memenuhi garis hijau.';}finally{scanBusy=false;}}scanLoopId=requestAnimationFrame(autoScanLoop);}
+function stopCamera(){if(scanLoopId)cancelAnimationFrame(scanLoopId);scanLoopId=0;if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('pcVideo').srcObject=null;$('cameraBox').style.display='none';$('pcStartCamera').disabled=false;$('pcStopCamera').disabled=true;$('pcCapture').disabled=true;}
 $('pcStopCamera').onclick=stopCamera;
 $('pcCapture').onclick=()=>{const phone=$('pcCameraPhone').value.replace(/\D/g,''),video=$('pcVideo');try{if(!/^\d{8,16}$/.test(phone))throw Error('Masukkan nomor 8–16 digit.');if(!video.videoWidth)throw Error('Tunggu sampai kamera siap.');const L=layout(phone),frameW=video.videoWidth*.86,frameH=video.videoHeight*.50,side=Math.min(frameW,frameH*(L.width/L.height)),cropW=side,cropH=side*(L.height/L.width),sx=(video.videoWidth-cropW)/2,sy=(video.videoHeight-cropH)/2;const c=document.createElement('canvas');c.width=L.width;c.height=L.height;c.getContext('2d',{willReadFrequently:true}).drawImage(video,sx,sy,cropW,cropH,0,0,L.width,L.height);const payload=readFromImage(c,phone);$('pcCameraResult').value=payload;$('pcCameraStatus').className='status ok';$('pcCameraStatus').textContent='Berhasil membaca PhoneCode PC1 dari frame kamera. CRC valid.';}catch(e){$('pcCameraStatus').className='status err';$('pcCameraStatus').textContent='Belum terbaca: '+e.message+' Coba dekatkan kamera, luruskan, dan kurangi pantulan cahaya.';}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cameraStream)stopCamera();});
