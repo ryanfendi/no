@@ -194,7 +194,7 @@ function makePhoneCode(){
  const active=[];
  for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
  const cell=14, micro=2, digitW=cell*micro*5, digitH=cell*micro*7, digitGap=18;
- const bitsPerStrokeCell=16;
+ const bitsPerStrokeCell=72;
  const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*bitsPerStrokeCell;
  if(bits.length>capacity){status.textContent='Data terlalu panjang ('+bits.length+' bit). Kapasitas pola angka ini '+capacity+' bit. Coba payload lebih pendek.';return;}
  const width=phone.length*digitW+(phone.length-1)*digitGap+40,height=digitH+60;
@@ -204,12 +204,17 @@ function makePhoneCode(){
  active.forEach(rows=>{
   rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5);
    const px=x0+gx*cell*micro, py=y0+gy*cell*micro;
-   // Each active digit tile starts solid black, so the number remains bold.
+   // Solid tile perimeter preserves the digit stroke.
    ctx.fillStyle='#000';ctx.fillRect(px,py,cell*micro,cell*micro);
-   // Encode 16 bits as small 4x4 markers. White markers are inset in a black tile.
-   for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){
-    const bit=bitIndex<bits.length?bits[bitIndex++]:1;
-    if(!bit){ctx.fillStyle='#fff';ctx.fillRect(px+sx*6+2,py+sy*6+2,2,2);}
+   // Each data bit uses a complementary black/white pair: every tile stays textured,
+   // and no digit becomes visually plain just because its bits are all 1 or all 0.
+   for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){
+    const bit=bitIndex<bits.length?bits[bitIndex++]:((gx+gy+sx+sy)&1);
+    const firstIsWhite=bit===1;
+    ctx.fillStyle=firstIsWhite?'#fff':'#000';
+    ctx.fillRect(px+2+sx*2,py+2+sy*2,2,2);
+    ctx.fillStyle=firstIsWhite?'#000':'#fff';
+    ctx.fillRect(px+2+(sx+1)*2,py+2+sy*2,2,2);
    }
   });
   x0+=digitW+digitGap;
