@@ -72,7 +72,19 @@ footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
 <canvas id="pcCanvas" width="900" height="240" style="width:100%;height:auto;image-rendering:pixelated"></canvas>
 </div>
 <p class="note" id="pcStatus" role="status"></p>
-<div class="warn">PhoneCode tahap ini adalah encoder visual eksperimental. Decoder kamera dan integrasi pembayaran belum tersedia. Untuk membayar, gunakan tombol QRIS standar di atas sebagai jembatan kompatibilitas.</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<b>7. PhoneCode Reader — uji baca dari PNG</b>
+<p class="note">Unggah PNG asli yang diunduh dari tombol Simpan PhoneCode. Untuk prototipe ini, masukkan nomor yang dipakai saat membuat kode. Pembacaan kamera langsung dan koreksi perspektif belum didukung.</p>
+<label for="pcReadPhone">Nomor HP pada PhoneCode</label>
+<input id="pcReadPhone" inputmode="numeric" maxlength="16" value="085601817789">
+<label for="pcFile">Pilih gambar PhoneCode PNG</label>
+<input id="pcFile" type="file" accept="image/png">
+<div class="actions"><button id="pcRead">Baca PhoneCode</button></div>
+<p class="note" id="pcReadStatus" role="status"></p>
+<label for="pcDecoded">Data hasil pembacaan</label>
+<textarea id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
+<div class="warn">Reader ini hanya untuk pengujian PNG asli dengan ukuran tidak berubah. Ini belum merupakan scanner QRIS atau scanner kamera universal.</div>
+<div class="warn">PhoneCode tidak otomatis dapat dibaca aplikasi QRIS biasa. Untuk pembayaran, hasilnya harus dipulihkan menjadi payload QRIS standar lalu diproses oleh aplikasi pembayaran yang kompatibel.</div>
 </section>
 <footer>Prototipe lokal. Library QR dimuat dari CDN; koneksi internet diperlukan untuk membuat QR.</footer>
 </main>
@@ -224,6 +236,58 @@ function makePhoneCode(){
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
+
+
+function pcReadPhoneCode(){
+ const phone=$('pcReadPhone').value.replace(/\\D/g,''), file=$('pcFile').files[0], out=$('pcDecoded'), status=$('pcReadStatus');
+ out.value='';status.textContent='';
+ if(!/^\\d{8,16}$/.test(phone)){status.textContent='Masukkan nomor 8–16 digit yang dipakai saat membuat PhoneCode.';return;}
+ if(!file){status.textContent='Pilih file PNG asli dari tombol Simpan PhoneCode PNG.';return;}
+ const img=new Image();
+ img.onload=()=>{
+  try{
+   const cell=14,micro=2,digitW=cell*micro*5,digitH=cell*micro*7,digitGap=18;
+   const active=[];
+   for(const ch of phone)active.push(glyphs[ch].join('').split('').map(x=>x==='1'));
+   const expectedW=phone.length*digitW+(phone.length-1)*digitGap+40, expectedH=digitH+60;
+   if(img.naturalWidth!==expectedW||img.naturalHeight!==expectedH){status.textContent='Ukuran PNG tidak cocok dengan format PC1 atau gambar telah diubah. Diperlukan '+expectedW+'×'+expectedH+' piksel.';return;}
+   const cv=document.createElement('canvas');cv.width=expectedW;cv.height=expectedH;
+   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
+   const data=cx.getImageData(0,0,expectedW,expectedH).data;
+   const bitList=[];let x0=20,y0=30;
+   const lum=(x,y)=>{const k=(y*expectedW+x)*4;return (data[k]*299+data[k+1]*587+data[k+2]*114)/1000;};
+   active.forEach(rows=>{
+    rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5),px=x0+gx*cell*micro,py=y0+gy*cell*micro;
+     for(let sy=0;sy<12;sy++)for(let sx=0;sx<12;sx+=2){
+      const first=lum(px+3+sx*2,py+3+sy*2),second=lum(px+5+sx*2,py+3+sy*2);
+      if(Math.abs(first-second)<80)throw new Error('Kontras pola tidak cukup. Gunakan PNG asli, jangan screenshot atau kompres gambar.');
+      bitList.push(first>second?1:0);
+     }
+    });
+    x0+=digitW+digitGap;
+   });
+   const readBytes=n=>{if(bitList.length<n*8)throw new Error('Data tidak lengkap.');const a=new Uint8Array(n);for(let i=0;i<n;i++){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bitList[i*8+j];a[i]=v;}return a;};
+   const head=readBytes(3+phone.length+1+2);
+   if(head[0]!==80||head[1]!==67||head[2]!==49)throw new Error('Header PC1 tidak cocok. Periksa nomor HP atau file PNG.');
+   const decodedPhone=new TextDecoder().decode(head.slice(3,3+phone.length));
+   if(decodedPhone!==phone||head[3+phone.length]!==0)throw new Error('Nomor HP tidak cocok dengan data di dalam PhoneCode.');
+   const len=(head[4+phone.length]<<8)|head[5+phone.length];
+   const total=3+phone.length+1+2+len+4;
+   if(total*8>bitList.length)throw new Error('Panjang payload melebihi kapasitas pola.');
+   const all=readBytes(total);
+   const body=all.slice(3+phone.length+1,total);
+   const payloadBytes=body.slice(2,2+len);
+   const stored=((body[2+len]<<24)|(body[3+len]<<16)|(body[4+len]<<8)|body[5+len])>>>0;
+   const checkBytes=body.slice(0,2+len), actual=pcCrc32(checkBytes);
+   if(stored!==actual)throw new Error('CRC tidak cocok. Gambar mungkin berubah atau rusak.');
+   const payload=new TextDecoder('utf-8',{fatal:true}).decode(payloadBytes);
+   out.value=payload;status.textContent='Berhasil membaca PhoneCode PC1. Nomor cocok, panjang payload '+len+' byte, CRC valid.';
+  }catch(e){status.textContent='Gagal membaca: '+e.message;}
+ };
+ img.onerror=()=>status.textContent='File gambar tidak dapat dibuka.';
+ img.src=URL.createObjectURL(file);
+}
+$('pcRead').onclick=pcReadPhoneCode;
 
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
 </script></body></html>
