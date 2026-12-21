@@ -59,6 +59,21 @@ footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
 <div class="actions"><button id="savenum" class="alt" disabled>Simpan desain angka PNG</button></div>
 <div class="warn">Penting: agar scanner biasa tetap dapat membaca, pola QRIS tidak boleh diubah menjadi bentuk angka. File gabungan mempertahankan QR standar utuh dan menampilkan angka sebagai desain pendamping. Uji hasil dengan aplikasi pembayaran sebelum digunakan untuk transaksi.</div>
 </section>
+
+<section class="card">
+<b>6. PhoneCode — prototipe kode berbentuk nomor HP</b>
+<p class="note">PhoneCode menyandikan data ke dalam modul mikro yang mengisi bentuk angka. Ini format eksperimental untuk aplikasi pembaca PhoneCode, bukan QRIS yang langsung dikenali scanner pembayaran.</p>
+<label for="pcPhone">Nomor yang menjadi bentuk kode</label>
+<input id="pcPhone" inputmode="numeric" maxlength="16" value="085601817789">
+<label for="pcPayload">Data yang disandikan (misalnya payload QRIS)</label>
+<textarea id="pcPayload" placeholder="Tempel payload QRIS di sini"></textarea>
+<div class="actions"><button id="pcMake">Buat PhoneCode</button><button id="pcSave" class="alt" disabled>Simpan PhoneCode PNG</button></div>
+<div class="preview" style="display:block;text-align:center">
+<canvas id="pcCanvas" width="900" height="240" style="width:100%;height:auto;image-rendering:pixelated"></canvas>
+</div>
+<p class="note" id="pcStatus" role="status"></p>
+<div class="warn">PhoneCode tahap ini adalah encoder visual eksperimental. Decoder kamera dan integrasi pembayaran belum tersedia. Untuk membayar, gunakan tombol QRIS standar di atas sebagai jembatan kompatibilitas.</div>
+</section>
 <footer>Prototipe lokal. Library QR dimuat dari CDN; koneksi internet diperlukan untuk membuat QR.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -160,6 +175,45 @@ $('savecombo').onclick=()=>{
  ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('NOMOR HP',totalW/2,totalH-10);
  download(out.toDataURL('image/png'),'phoneshape-qris-gabungan.png');
 };
+
+
+function pcBits(bytes){const out=[];for(const b of bytes)for(let i=7;i>=0;i--)out.push((b>>i)&1);return out;}
+function pcCrc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+function makePhoneCode(){
+ const phone=$('pcPhone').value.replace(/\\D/g,''), payload=$('pcPayload').value;
+ const status=$('pcStatus'), canvas=$('pcCanvas');
+ if(!/^\\d{8,16}$/.test(phone)){status.textContent='Nomor harus terdiri dari 8–16 angka.';return;}
+ if(!payload){status.textContent='Masukkan data yang ingin disandikan.';return;}
+ const enc=new TextEncoder(), p=enc.encode(payload);
+ if(p.length>65535){status.textContent='Data terlalu panjang untuk prototipe.';return;}
+ const body=new Uint8Array(2+p.length+4);body[0]=(p.length>>8)&255;body[1]=p.length&255;body.set(p,2);
+ const crc=pcCrc32(body);body[body.length-4]=(crc>>>24)&255;body[body.length-3]=(crc>>>16)&255;body[body.length-2]=(crc>>>8)&255;body[body.length-1]=crc&255;
+ const bytes=new Uint8Array([80,67,49,...enc.encode(phone),0,...body]); // PC1 + phone + separator + length/payload/CRC
+ const bits=pcBits(bytes);
+ const glyphsLocal=glyphs;
+ const active=[];
+ for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
+ const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*16;
+ if(bits.length>capacity){status.textContent='Data terlalu panjang untuk jumlah angka ini. Coba nomor lebih panjang atau payload lebih pendek.';return;}
+ const cell=4, micro=3, gap=5, digitW=5*cell*micro+4*gap, digitH=7*cell*micro+6*gap;
+ const width=phone.length*digitW+(phone.length-1)*10+40,height=digitH+40;
+ canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ let bitIndex=0,x0=20;
+ active.forEach(rows=>{
+  rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5);
+   for(let sy=0;sy<cell;sy++)for(let sx=0;sx<cell;sx++){
+    const bit=bitIndex<bits.length?bits[bitIndex++]:((gx+gy+sx+sy)%2);
+    if(bit){ctx.fillStyle='#000';ctx.fillRect(x0+gx*(cell*micro+gap)+sx*micro,20+gy*(cell*micro+gap)+sy*micro,micro,micro);}
+   }
+  });
+  x0+=digitW+10;
+ });
+ $('pcSave').disabled=false;
+ status.textContent='PhoneCode dibuat. '+bits.length+' bit data ditanamkan dalam bentuk angka. Format: PC1; decoder kamera belum dibuat.';
+}
+$('pcMake').onclick=makePhoneCode;
+$('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
 
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
 </script></body></html>
