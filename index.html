@@ -193,7 +193,7 @@ function makePhoneCode(){
  const glyphsLocal=glyphs;
  const active=[];
  for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
- const cell=8, micro=3, gap=0, digitW=5*cell*micro, digitH=7*cell*micro, digitGap=12;
+ const cell=14, micro=2, gap=0, digitW=5*cell*micro, digitH=7*cell*micro, digitGap=18;
  const bitsPerStrokeCell=(cell-2)*(cell-2);
  const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*bitsPerStrokeCell;
  if(bits.length>capacity){status.textContent='Data terlalu panjang ('+bits.length+' bit). Kapasitas pola angka ini '+capacity+' bit. Coba payload lebih pendek.';return;}
@@ -215,7 +215,7 @@ function makePhoneCode(){
   x0+=digitW+digitGap;
  });
  $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; garis luar angka dipertahankan agar digit lebih tegas. Format PC1; decoder kamera belum dibuat.';
+ status.textContent='PhoneCode dibuat. '+bits.length+' bit disandikan di bagian dalam modul angka; modul mikro diperkecil relatif terhadap goresan agar siluet digit lebih padat. Format PC1; decoder kamera belum dibuat.';
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
