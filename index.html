@@ -239,9 +239,9 @@ $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('
 
 
 function pcReadPhoneCode(){
- const phone=$('pcReadPhone').value.replace(/\\D/g,''), file=$('pcFile').files[0], out=$('pcDecoded'), status=$('pcReadStatus');
+ const phone=$('pcReadPhone').value.replace(/\D/g,''), file=$('pcFile').files[0], out=$('pcDecoded'), status=$('pcReadStatus');
  out.value='';status.textContent='';
- if(!/^\\d{8,16}$/.test(phone)){status.textContent='Masukkan nomor 8–16 digit yang dipakai saat membuat PhoneCode.';return;}
+ if(!/^\d{8,16}$/.test(phone)){status.textContent='Masukkan nomor 8–16 digit yang dipakai saat membuat PhoneCode.';return;}
  if(!file){status.textContent='Pilih file PNG asli dari tombol Simpan PhoneCode PNG.';return;}
  const img=new Image();
  img.onload=()=>{
