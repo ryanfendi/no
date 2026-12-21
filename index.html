@@ -195,22 +195,22 @@ function makePhoneCode(){
  for(const ch of phone){const rows=glyphsLocal[ch];if(!rows){status.textContent='Nomor hanya boleh berisi angka.';return;}active.push(rows.join('').split('').map(x=>x==='1'));}
  const activeCount=active.reduce((s,a)=>s+a.filter(Boolean).length,0), capacity=activeCount*16;
  if(bits.length>capacity){status.textContent='Data terlalu panjang untuk jumlah angka ini. Coba nomor lebih panjang atau payload lebih pendek.';return;}
- const cell=4, micro=3, gap=5, digitW=5*cell*micro+4*gap, digitH=7*cell*micro+6*gap;
- const width=phone.length*digitW+(phone.length-1)*10+40,height=digitH+40;
+ const cell=5, micro=4, gap=0, digitW=5*cell*micro+4*gap, digitH=7*cell*micro+6*gap, digitGap=12;
+ const width=phone.length*digitW+(phone.length-1)*digitGap+40,height=digitH+60;
  canvas.width=width;canvas.height=height;
  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
- let bitIndex=0,x0=20;
+ let bitIndex=0,x0=20; const y0=30;
  active.forEach(rows=>{
   rows.forEach((on,j)=>{if(!on)return;const gx=j%5,gy=Math.floor(j/5);
    for(let sy=0;sy<cell;sy++)for(let sx=0;sx<cell;sx++){
     const bit=bitIndex<bits.length?bits[bitIndex++]:((gx+gy+sx+sy)%2);
-    if(bit){ctx.fillStyle='#000';ctx.fillRect(x0+gx*(cell*micro+gap)+sx*micro,20+gy*(cell*micro+gap)+sy*micro,micro,micro);}
+    if(bit){ctx.fillStyle='#000';ctx.fillRect(x0+gx*(cell*micro+gap)+sx*micro,y0+gy*(cell*micro+gap)+sy*micro,micro,micro);}
    }
   });
-  x0+=digitW+10;
+  x0+=digitW+digitGap;
  });
  $('pcSave').disabled=false;
- status.textContent='PhoneCode dibuat. '+bits.length+' bit data ditanamkan dalam bentuk angka. Format: PC1; decoder kamera belum dibuat.';
+ status.textContent='PhoneCode dibuat dengan modul lebih besar dan rapat. '+bits.length+' bit data ditanamkan dalam bentuk angka. Format: PC1; decoder kamera belum dibuat.';
 }
 $('pcMake').onclick=makePhoneCode;
 $('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
