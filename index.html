@@ -128,7 +128,7 @@ $('savenum').onclick=()=>{
 
 
 function renderDigitQR(){
- const source=qrCanvas(), phone=$('phone').value.trim().replace(/\\D/g,'');
+ const source=qrCanvas(), phone=$('phone').value.trim().replace(/\D/g,'');
  const target=$('digitqr'), note=$('digitStatus');
  if(!source||!phone){note.textContent='Buat QR standar dan isi nomor HP terlebih dahulu.';return;}
  const n=source.width, ctx=target.getContext('2d');
@@ -180,9 +180,9 @@ $('savecombo').onclick=()=>{
 function pcBits(bytes){const out=[];for(const b of bytes)for(let i=7;i>=0;i--)out.push((b>>i)&1);return out;}
 function pcCrc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 function makePhoneCode(){
- const phone=$('pcPhone').value.replace(/\\D/g,''), payload=$('pcPayload').value;
+ const phone=$('pcPhone').value.replace(/\D/g,''), payload=$('pcPayload').value;
  const status=$('pcStatus'), canvas=$('pcCanvas');
- if(!/^\\d{8,16}$/.test(phone)){status.textContent='Nomor harus terdiri dari 8–16 angka.';return;}
+ if(!/^\d{8,16}$/.test(phone)){status.textContent='Nomor harus terdiri dari 8–16 angka.';return;}
  if(!payload){status.textContent='Masukkan data yang ingin disandikan.';return;}
  const enc=new TextEncoder(), p=enc.encode(payload);
  if(p.length>65535){status.textContent='Data terlalu panjang untuk prototipe.';return;}
