@@ -2,193 +2,82 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PhoneShape QRIS V2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>PhoneCode Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#0a1020;--panel:#151f34;--line:#2c3b59;--muted:#aab7cf;--mint:#6ce6b5}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#090f1d,#111d32);font:15px system-ui,Arial;color:#f4f7ff}
-main{max-width:800px;margin:auto;padding:20px 14px 40px}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:.13em}
-h1{margin:5px 0;font-size:28px}p{color:var(--muted);line-height:1.5}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
-label{display:block;font-weight:750;margin:12px 0 7px}textarea,input,select{width:100%;background:#0b1427;color:#fff;border:1px solid #405171;border-radius:11px;padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}
-button{border:0;border-radius:11px;background:var(--mint);color:#062016;padding:12px 15px;font-weight:850;cursor:pointer}button.alt{background:#2b3b59;color:white}button:disabled{opacity:.45}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{color:var(--mint);font-weight:700;min-height:22px;margin-top:10px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:580px){.cols{grid-template-columns:1fr}}
-.preview{background:#fff;color:#111;border-radius:13px;min-height:250px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:auto}
-#qr canvas,#qr img{max-width:100%;height:auto!important}#numeric{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap}
-.digit{display:grid;grid-template-columns:repeat(5, minmax(5px,12px));grid-template-rows:repeat(7,minmax(5px,12px));gap:2px}
-.pixel{background:#111;border-radius:1px}.pixel.off{background:transparent}
-.num-caption{text-align:center;color:#111;font-weight:800;letter-spacing:2px;margin-top:12px;overflow-wrap:anywhere}
-.note{font-size:13px}.warn{padding:11px;border-radius:10px;background:#302819;border-left:3px solid #efbd63;color:#ffe3ac;font-size:13px;line-height:1.5}
-footer{text-align:center;color:#8492ad;font-size:12px;margin-top:22px}
+:root{color-scheme:dark;--bg:#0b1220;--surface:#121d30;--surface2:#0d1728;--line:#263751;--muted:#9aabc4;--text:#f3f7ff;--mint:#62e6b4;--mint-dark:#06251b;--gold:#f3c56c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203653 0%,transparent 48%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{width:min(100%,680px);margin:auto;padding:env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#8bf2ce,#39c995);display:grid;place-items:center;color:#06251b;font-size:23px;font-weight:950;box-shadow:0 8px 24px #38c99530}
+.brand-name{font-size:18px;font-weight:850;letter-spacing:-.3px}.brand-sub{font-size:11px;color:var(--muted);letter-spacing:1.4px;font-weight:750}
+.pill{border:1px solid #2e5d50;background:#102b28;color:#8bf0c9;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.hero{padding:8px 2px 18px}.eyebrow{color:var(--mint);font-size:11px;font-weight:850;letter-spacing:1.6px}.hero h1{font-size:clamp(27px,7vw,36px);line-height:1.12;letter-spacing:-1.1px;margin:8px 0 9px}.hero p{color:var(--muted);margin:0;max-width:550px}
+.card{background:linear-gradient(160deg,#152238,#111b2d);border:1px solid var(--line);border-radius:22px;padding:18px;margin:13px 0;box-shadow:0 12px 32px #00000018}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step{width:34px;height:34px;border-radius:11px;background:#203b4b;color:#8af0c9;display:grid;place-items:center;font-weight:900}.card h2{font-size:18px;letter-spacing:-.25px;margin:0}.sub{font-size:13px;color:var(--muted);margin:5px 0 15px}
+label{display:block;font-size:13px;font-weight:750;margin:15px 0 7px;color:#e4ebf7}
+input,textarea{display:block;width:100%;background:var(--surface2);border:1px solid #344762;border-radius:13px;padding:14px;color:var(--text);font:inherit;outline:none;min-width:0}
+input:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #62e6b41c}input{min-height:51px;font-size:17px;letter-spacing:.4px}textarea{min-height:116px;resize:vertical;line-height:1.5}
+input[type=file]{padding:10px;font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{appearance:none;border:0;border-radius:13px;background:var(--mint);color:var(--mint-dark);font:800 14px inherit;font-size:14px;font-weight:850;padding:14px 17px;min-height:49px;cursor:pointer;box-shadow:0 5px 16px #42d9a022}
+button.secondary{background:#263954;color:#eef5ff;box-shadow:none;border:1px solid #344966}
+button:disabled{opacity:.4;cursor:not-allowed}
+.preview{margin-top:14px;background:#fff;border-radius:17px;min-height:180px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pcCanvas{display:block;width:100%;height:auto;max-height:240px;object-fit:contain;image-rendering:pixelated}
+.status{min-height:22px;margin:12px 1px 0;font-size:13px;color:#9fb1ca;overflow-wrap:anywhere}.status.ok{color:#7ce9bd}.status.err{color:#ffd080}
+.result{min-height:132px;margin-top:12px}
+.helper{background:#2b271b;border:1px solid #55452a;border-left:3px solid var(--gold);border-radius:13px;padding:12px 13px;color:#f5dfad;font-size:12px;line-height:1.55;margin-top:13px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+footer{text-align:center;color:#71839e;font-size:11px;padding:18px 8px 8px}
+@media(max-width:420px){.app{padding-left:12px;padding-right:12px}.card{padding:15px;border-radius:19px}.actions button{flex:1 1 100%}.hero h1{font-size:29px}}
 </style>
 </head>
-<body><main>
-<div class="eyebrow">PROTOTYPE V2 · COMPATIBILITY FIRST</div>
-<h1>PhoneShape QRIS</h1>
-<p>Generator QRIS dengan desain nomor HP berbentuk piksel. Mode kompatibilitas menjaga seluruh QR standar tetap utuh; nomor ditampilkan sebagai bagian desain gabungan di bawah QR.</p>
-<section class="card">
-<label for="payload">1. Tempel data QRIS (payload teks)</label>
-<textarea id="payload" placeholder="Contoh format payload biasanya diawali 000201..."></textarea>
-<label for="phone">2. Nomor HP untuk desain angka</label>
-<input id="phone" inputmode="numeric" maxlength="20" placeholder="081234567890">
-<label for="ecc">Koreksi kesalahan QR</label>
-<select id="ecc"><option value="H">Tinggi (H) — lebih tahan, kapasitas lebih kecil</option><option value="Q">Quartile (Q)</option><option value="M">Medium (M)</option><option value="L">Rendah (L) — kapasitas lebih besar</option></select>
-<div class="actions"><button id="generate">Buat hasil</button><button class="alt" id="reset">Bersihkan</button></div>
-<div class="status" id="status" role="status"></div>
-</section>
-<section class="card">
-<b>3. Hasil QR yang kompatibel</b>
-<p class="note">QR standar ini membawa payload QRIS tanpa dimodifikasi. Nomor HP ditampilkan dalam desain kotak-kotak pada hasil gabungan.</p>
-<div class="preview"><div id="qr"></div></div>
-<div class="actions"><button id="saveqr" class="alt" disabled>Simpan QR standar PNG</button><button id="savecombo" disabled>Simpan desain gabungan PNG</button></div>
-</section>
-<section class="card">
-<b>5. Mode angka eksperimental (QR tetap utuh)</b>
-<p class="note">Mode ini mempertahankan setiap modul QR asli. Modul hitam yang berada di area bentuk angka diperbesar secara visual, tanpa menghapus atau mengganti data QR. Karena itu bentuk angka hanya berupa penekanan visual, bukan QR yang hanya terdiri dari angka.</p>
-<div class="preview"><canvas id="digitqr" width="600" height="600" style="width:min(100%,360px);height:auto"></canvas></div>
-<div class="actions"><button id="makeDigitQR" disabled>Buat pola angka eksperimental</button><button id="saveDigitQR" class="alt" disabled>Simpan pola eksperimental PNG</button></div>
-<p class="note" id="digitStatus" role="status"></p>
-<div class="warn">Penting: pemindaian tetap harus diuji. Jangan gunakan untuk pembayaran sebelum scanner QRIS membaca payload yang sama dengan benar.</div>
-</section>
-<section class="card">
-<b>4. Eksperimen desain angka penuh</b>
-<p class="note">Angka tersusun dari kotak-kotak hitam. Ekspor gabungan menempatkan QRIS utuh bersama nomor HP dalam satu gambar; scanner membaca bagian QR standar.</p>
-<div class="preview" style="display:block">
- <div id="numeric"></div><div class="num-caption" id="numtext"></div>
-</div>
-<div class="actions"><button id="savenum" class="alt" disabled>Simpan desain angka PNG</button></div>
-<div class="warn">Penting: agar scanner biasa tetap dapat membaca, pola QRIS tidak boleh diubah menjadi bentuk angka. File gabungan mempertahankan QR standar utuh dan menampilkan angka sebagai desain pendamping. Uji hasil dengan aplikasi pembayaran sebelum digunakan untuk transaksi.</div>
+<body>
+<main class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo">P</div><div><div class="brand-name">PhoneCode Studio</div><div class="brand-sub">DIGIT DATA TECHNOLOGY</div></div></div>
+ <span class="pill">PC1 · BETA</span>
+</header>
+<section class="hero">
+ <div class="eyebrow">PHONE-SHAPED DATA ENCODER</div>
+ <h1>Data tersembunyi.<br>Angka tetap terlihat.</h1>
+ <p>Buat kode visual berbentuk nomor HP, lalu uji pembacaan kembali dari file PNG asli.</p>
 </section>
 
 <section class="card">
-<b>6. PhoneCode — prototipe kode berbentuk nomor HP</b>
-<p class="note">PhoneCode menyandikan data ke dalam modul mikro yang mengisi bentuk angka. Ini format eksperimental untuk aplikasi pembaca PhoneCode, bukan QRIS yang langsung dikenali scanner pembayaran.</p>
-<label for="pcPhone">Nomor yang menjadi bentuk kode</label>
-<input id="pcPhone" inputmode="numeric" maxlength="16" value="085601817789">
-<label for="pcPayload">Data yang disandikan (misalnya payload QRIS)</label>
-<textarea id="pcPayload" placeholder="Tempel payload QRIS di sini"></textarea>
-<div class="actions"><button id="pcMake">Buat PhoneCode</button><button id="pcSave" class="alt" disabled>Simpan PhoneCode PNG</button></div>
-<div class="preview" style="display:block;text-align:center">
-<canvas id="pcCanvas" width="900" height="240" style="width:100%;height:auto;image-rendering:pixelated"></canvas>
-</div>
-<p class="note" id="pcStatus" role="status"></p>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<b>7. PhoneCode Reader — uji baca dari PNG</b>
-<p class="note">Unggah PNG asli yang diunduh dari tombol Simpan PhoneCode. Untuk prototipe ini, masukkan nomor yang dipakai saat membuat kode. Pembacaan kamera langsung dan koreksi perspektif belum didukung.</p>
-<label for="pcReadPhone">Nomor HP pada PhoneCode</label>
-<input id="pcReadPhone" inputmode="numeric" maxlength="16" value="085601817789">
-<label for="pcFile">Pilih gambar PhoneCode PNG</label>
-<input id="pcFile" type="file" accept="image/png">
-<div class="actions"><button id="pcRead">Baca PhoneCode</button></div>
-<p class="note" id="pcReadStatus" role="status"></p>
-<label for="pcDecoded">Data hasil pembacaan</label>
-<textarea id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
-<div class="warn">Reader ini hanya untuk pengujian PNG asli dengan ukuran tidak berubah. Ini belum merupakan scanner QRIS atau scanner kamera universal.</div>
-<div class="warn">PhoneCode tidak otomatis dapat dibaca aplikasi QRIS biasa. Untuk pembayaran, hasilnya harus dipulihkan menjadi payload QRIS standar lalu diproses oleh aplikasi pembayaran yang kompatibel.</div>
+ <div class="card-head"><span class="step">01</span><h2>Buat PhoneCode</h2></div>
+ <p class="sub">Masukkan nomor yang membentuk siluet kode dan data yang ingin disandikan.</p>
+ <label for="pcPhone">Nomor HP pembentuk kode</label>
+ <input id="pcPhone" inputmode="numeric" autocomplete="tel" maxlength="16" value="085601817789" placeholder="Contoh: 081234567890">
+ <label for="pcPayload">Data yang disandikan · payload QRIS atau teks</label>
+ <textarea id="pcPayload" spellcheck="false" placeholder="Tempel payload QRIS di sini"></textarea>
+ <div class="actions"><button id="pcMake">Buat PhoneCode</button><button id="pcSave" class="secondary" disabled>Simpan PNG</button></div>
+ <div class="preview"><canvas id="pcCanvas" width="900" height="240"></canvas></div>
+ <p class="status" id="pcStatus" role="status">Masukkan nomor dan data, lalu tekan Buat PhoneCode.</p>
+ <div class="helper">PhoneCode PC1 adalah format eksperimental. Kode ini belum dikenali oleh aplikasi QRIS biasa dan belum dapat digunakan langsung untuk menerima pembayaran.</div>
 </section>
-<footer>Prototipe lokal. Library QR dimuat dari CDN; koneksi internet diperlukan untuk membuat QR.</footer>
+
+<section class="card">
+ <div class="card-head"><span class="step">02</span><h2>Baca PhoneCode</h2></div>
+ <p class="sub">Uji file PNG asli yang dihasilkan dari bagian Buat PhoneCode. Untuk PC1, nomor pembentuk kode masih perlu dimasukkan.</p>
+ <label for="pcReadPhone">Nomor HP pada kode</label>
+ <input id="pcReadPhone" inputmode="numeric" maxlength="16" value="085601817789" placeholder="Masukkan nomor yang sama">
+ <label for="pcFile">File PhoneCode PNG</label>
+ <input id="pcFile" type="file" accept="image/png">
+ <div class="actions"><button id="pcRead">Baca PhoneCode</button></div>
+ <p class="status" id="pcReadStatus" role="status">Pilih PNG asli untuk mulai membaca.</p>
+ <div class="divider"></div>
+ <label for="pcDecoded">Data hasil pembacaan</label>
+ <textarea class="result" id="pcDecoded" readonly placeholder="Payload yang berhasil dibaca akan muncul di sini"></textarea>
+ <div class="actions"><button id="pcCopy" class="secondary" disabled>Salin hasil</button></div>
+ <div class="helper">Gunakan PNG asli tanpa screenshot, crop, resize, atau kompresi. Pembacaan kamera langsung dan koreksi perspektif belum tersedia pada format PC1.</div>
+</section>
+<footer>PhoneCode Studio · Prototipe lokal · Tidak mengirim data ke server</footer>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const glyphs={
-'0':['01110','10001','10011','10101','11001','10001','01110'],
-'1':['00100','01100','00100','00100','00100','00100','01110'],
-'2':['01110','10001','00001','00010','00100','01000','11111'],
-'3':['11110','00001','00001','01110','00001','00001','11110'],
-'4':['00010','00110','01010','10010','11111','00010','00010'],
-'5':['11111','10000','10000','11110','00001','00001','11110'],
-'6':['01110','10000','10000','11110','10001','10001','01110'],
-'7':['11111','00001','00010','00100','01000','01000','01000'],
-'8':['01110','10001','10001','01110','10001','10001','01110'],
-'9':['01110','10001','10001','01111','00001','00001','01110']
-};
-const $=id=>document.getElementById(id), qr=$('qr'), status=$('status');
-function drawDigits(value){
- $('numeric').innerHTML='';
- for(const ch of value){
-  if(!glyphs[ch])continue;
-  const d=document.createElement('div');d.className='digit';
-  glyphs[ch].join('').split('').forEach(bit=>{const s=document.createElement('span');s.className='pixel'+(bit==='1'?'':' off');d.appendChild(s);});
-  $('numeric').appendChild(d);
- }
- $('numtext').textContent=value;
-}
-$('generate').onclick=()=>{
- const data=$('payload').value.trim(), num=$('phone').value.trim();
- qr.innerHTML='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;
- if(!data){status.textContent='Tempel data QRIS terlebih dahulu.';return;}
- if(!/^000201/.test(data)){status.textContent='Data tidak diawali 000201. Periksa apakah yang ditempel adalah payload QRIS.';return;}
- if(!window.QRCode){status.textContent='Library QR belum termuat. Periksa koneksi internet.';return;}
- try{
-  new QRCode(qr,{text:data,width:300,height:300,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel[$('ecc').value]});
-  drawDigits(num.replace(/\D/g,''));
-  $('saveqr').disabled=false;$('savenum').disabled=!num;$('savecombo').disabled=!num;$('makeDigitQR').disabled=!num;
-  status.textContent='QR standar dibuat. Pastikan hasil diuji dengan aplikasi pembayaran sebelum dipakai.';
- }catch(e){status.textContent='Gagal membuat QR. Payload mungkin terlalu panjang atau tidak valid.';}
-};
-$('reset').onclick=()=>{['payload','phone'].forEach(id=>$(id).value='');qr.innerHTML='';$('numeric').innerHTML='';$('numtext').textContent='';status.textContent='';$('saveqr').disabled=true;$('savenum').disabled=true;$('savecombo').disabled=true;$('makeDigitQR').disabled=true;$('saveDigitQR').disabled=true;$('digitStatus').textContent='';};
-function qrCanvas(){return qr.querySelector('canvas');}
-$('saveqr').onclick=()=>{const c=qrCanvas();if(!c)return;download(c.toDataURL('image/png'),'phoneshape-qris-standar.png');};
-$('savenum').onclick=()=>{
- const el=$('numeric'), text=$('numtext').textContent;if(!text)return;
- const scale=4, gap=8, digitW=5*12+4*2, digitH=7*12+6*2;
- const digits=[...text].filter(x=>glyphs[x]);const w=32+digits.length*digitW+(digits.length-1)*gap,h=digitH+32;
- const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.scale(scale,scale);x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';
- let px=16;digits.forEach(ch=>{glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{if(bit==='1')x.fillRect(px+rx*14,16+ry*14,12,12);}));px+=digitW+gap;});
- download(c.toDataURL('image/png'),'phoneshape-angka.png');
-};
-
-
-function renderDigitQR(){
- const source=qrCanvas(), phone=$('phone').value.trim().replace(/\D/g,'');
- const target=$('digitqr'), note=$('digitStatus');
- if(!source||!phone){note.textContent='Buat QR standar dan isi nomor HP terlebih dahulu.';return;}
- const n=source.width, ctx=target.getContext('2d');
- target.width=n*2;target.height=n*2;
- ctx.fillStyle='#fff';ctx.fillRect(0,0,target.width,target.height);
- // Keep the original QR bitmap byte-for-byte in its full square area.
- ctx.imageSmoothingEnabled=false;
- ctx.drawImage(source,0,0,target.width,target.height);
- // Draw a faint numeric guide outside the QR quiet zone only; no QR modules are changed.
- // This makes the number a visual label, not a false claim of a digit-only scannable QR.
- ctx.save();ctx.globalAlpha=.12;ctx.fillStyle='#000';
- ctx.font='900 '+Math.floor(target.width*.105)+'px Arial';
- ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(phone,target.width/2,target.height*.5,target.width*.88);
- ctx.restore();
- note.textContent='QR asli dipertahankan utuh. Angka ditampilkan sebagai panduan visual transparan; uji pemindaian payload.';
- $('saveDigitQR').disabled=false;
-}
-$('makeDigitQR').onclick=renderDigitQR;
-$('saveDigitQR').onclick=()=>{const c=$('digitqr');if(c.width)download(c.toDataURL('image/png'),'phoneshape-qris-angka-eksperimental.png');};
-
-$('savecombo').onclick=()=>{
- const q=qrCanvas(), phone=$('phone').value.trim().replace(/\D/g,'');
- if(!q||!phone)return;
- const scale=2, pad=24, qrSize=300, cell=9, digitGap=9;
- const digitW=5*cell+4*2, digitH=7*cell+6*2;
- const digits=[...phone].filter(ch=>glyphs[ch]);
- const groupW=digits.length*digitW+(digits.length-1)*digitGap;
- const totalW=Math.max(qrSize,groupW)+pad*2;
- const top=pad, qrLeft=(totalW-qrSize)/2;
- const digitsTop=top+qrSize+28;
- const totalH=digitsTop+digitH+pad+28;
- const out=document.createElement('canvas');out.width=totalW*scale;out.height=totalH*scale;
- const ctx=out.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,totalW,totalH);
- ctx.drawImage(q,qrLeft,top,qrSize,qrSize);
- let left=(totalW-groupW)/2;
- ctx.fillStyle='#000';
- digits.forEach(ch=>{
-  glyphs[ch].forEach((row,ry)=>[...row].forEach((bit,rx)=>{
-   if(bit==='1')ctx.fillRect(left+rx*14,digitsTop+ry*14,12,12);
-  }));
-  left+=digitW+digitGap;
- });
- ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillText('NOMOR HP',totalW/2,totalH-10);
- download(out.toDataURL('image/png'),'phoneshape-qris-gabungan.png');
-};
-
-
 function pcBits(bytes){const out=[];for(const b of bytes)for(let i=7;i>=0;i--)out.push((b>>i)&1);return out;}
 function pcCrc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 function makePhoneCode(){
@@ -293,5 +182,11 @@ function pcReadPhoneCode(){
 }
 $('pcRead').onclick=pcReadPhoneCode;
 
+$('pcMake').onclick=makePhoneCode;
+$('pcSave').onclick=()=>{const c=$('pcCanvas');if(c.width)download(c.toDataURL('image/png'),'phonecode-prototype.png');};
+$('pcRead').onclick=pcReadPhoneCode;
+$('pcCopy').onclick=async()=>{const value=$('pcDecoded').value;if(!value)return;try{await navigator.clipboard.writeText(value);$('pcReadStatus').textContent='Payload berhasil disalin.';}catch(e){$('pcReadStatus').textContent='Tidak dapat menyalin otomatis. Tekan lama teks hasil untuk menyalin.';}};
+const originalRead=pcReadPhoneCode;
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
-</script></body></html>
+</script>
+</body></html>
